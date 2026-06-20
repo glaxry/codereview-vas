@@ -1,0 +1,13 @@
+manifest_version: 1.0.0
+prompts:
+  - prompt_id: phase0.review-hypothesis
+    version: 1.0.0
+    owner: llm-platform
+    input_schema: packages/contracts/schemas/review-task-projection.v1.json
+    output_schema: packages/contracts/schemas/review-issue.v1.json
+    template: prompts/templates/phase0-review-hypothesis.txt
+    template_hash: sha256:39355914bfb70dff88259c8302c581dbab8c0fc1e75692ba8406c5418f21bd56
+    compatible_model_profiles:
+      - fixture-no-model
+    eval_suite: evals/manifests/phase0-smoke.yaml
+    status: draft

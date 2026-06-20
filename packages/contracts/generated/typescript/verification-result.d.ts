@@ -1,0 +1,138 @@
+/* Generated from verification-result.v1.json; do not edit. */
+
+export type BaseSha = string;
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "ArtifactId".
+ */
+export type ArtifactId = string;
+export type ContentHash = string;
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "ArtifactKind".
+ */
+export type ArtifactKind = "code_snapshot" | "context_pack" | "tool_output" | "patch" | "verification" | "report";
+export type MediaType = string;
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "Sensitivity".
+ */
+export type Sensitivity = "public" | "internal" | "confidential" | "secret";
+export type SizeBytes = number;
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "TenantId".
+ */
+export type TenantId = string;
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "CandidateId".
+ */
+export type CandidateId = string;
+/**
+ * @minItems 1
+ * @maxItems 256
+ */
+export type Checks = [CheckResult, ...CheckResult[]];
+export type CheckId = string;
+export type DurationMs = number;
+export type ErrorCode = string | null;
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "CheckStatus".
+ */
+export type CheckStatus = "passed" | "failed" | "skipped" | "error";
+export type CompletedAt = string;
+export type DiffBranchCoverage = number;
+export type DiffLineCoverage = number;
+export type TotalCoverageDelta = number;
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "VerificationDecision".
+ */
+export type VerificationDecision = "pass" | "fail" | "human_review" | "budget_exhausted";
+/**
+ * @maxItems 256
+ */
+export type FlakyTests = string[];
+export type HardGatePassed = boolean;
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "TaskId".
+ */
+export type TaskId = string;
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "TestSemantic".
+ */
+export type TestSemantic = "fail_to_pass" | "pass_to_pass" | "new_behavior";
+export type TestId = string;
+/**
+ * @maxItems 1024
+ */
+export type TestTransitions = TestTransition[];
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "VerificationId".
+ */
+export type VerificationId = string;
+
+export interface VerificationResult {
+  base_sha: BaseSha;
+  baseline: ArtifactRef;
+  candidate_id: CandidateId;
+  checks: Checks;
+  completed_at: CompletedAt;
+  coverage?: CoverageDelta | null;
+  decision: VerificationDecision;
+  flaky_tests?: FlakyTests;
+  hard_gate_passed: HardGatePassed;
+  result: ArtifactRef;
+  task_id: TaskId;
+  tenant_id: TenantId;
+  test_transitions?: TestTransitions;
+  verification_id: VerificationId;
+}
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "ArtifactRef".
+ */
+export interface ArtifactRef {
+  artifact_id: ArtifactId;
+  content_hash: ContentHash;
+  kind: ArtifactKind;
+  media_type: MediaType;
+  sensitivity: Sensitivity;
+  size_bytes: SizeBytes;
+  tenant_id: TenantId;
+}
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "CheckResult".
+ */
+export interface CheckResult {
+  check_id: CheckId;
+  duration_ms: DurationMs;
+  error_code?: ErrorCode;
+  output?: ArtifactRef | null;
+  status: CheckStatus;
+}
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "CoverageDelta".
+ */
+export interface CoverageDelta {
+  diff_branch_coverage: DiffBranchCoverage;
+  diff_line_coverage: DiffLineCoverage;
+  total_coverage_delta: TotalCoverageDelta;
+}
+/**
+ * This interface was referenced by `VerificationResult`'s JSON-Schema
+ * via the `definition` "TestTransition".
+ */
+export interface TestTransition {
+  base_status: CheckStatus;
+  candidate_status: CheckStatus;
+  semantic: TestSemantic;
+  test_id: TestId;
+}

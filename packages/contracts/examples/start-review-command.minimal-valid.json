@@ -1,0 +1,25 @@
+{
+  "attempt": 1,
+  "budget": {
+    "max_cost_microusd": 0,
+    "max_model_tokens": 0,
+    "max_tool_calls": 0,
+    "timeout_seconds": 600
+  },
+  "command_id": "00000000-0000-4000-8000-000000000003",
+  "data": {
+    "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "command_type": "start_review",
+    "head_sha": "dddddddddddddddddddddddddddddddddddddddd"
+  },
+  "deadline": "2026-06-20T08:10:00Z",
+  "idempotency_key": "fixture:start:0001",
+  "lease_seconds": 60,
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "trace_context": {
+    "traceparent": "00-11111111111111111111111111111111-2222222222222222-01",
+    "tracestate": null
+  },
+  "workflow_version": "review-workflow-1"
+}

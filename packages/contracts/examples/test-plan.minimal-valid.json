@@ -1,0 +1,6 @@
+{
+  "commands": [
+    "python -m pytest tests/unit -q"
+  ],
+  "timeout_seconds": 300
+}

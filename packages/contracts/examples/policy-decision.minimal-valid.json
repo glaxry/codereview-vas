@@ -1,0 +1,14 @@
+{
+  "decision": "allow",
+  "decision_id": "00000000-0000-4000-8000-00000000000c",
+  "policy_version": "phase0-policy-1",
+  "reasons": [
+    "All deterministic checks passed."
+  ],
+  "repository_id": "00000000-0000-4000-8000-00000000000d",
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "verification_ids": [
+    "00000000-0000-4000-8000-00000000000b"
+  ]
+}

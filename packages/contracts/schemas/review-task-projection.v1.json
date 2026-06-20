@@ -1,0 +1,224 @@
+{
+  "$defs": {
+    "ArtifactId": {
+      "format": "uuid",
+      "title": "ArtifactId",
+      "type": "string"
+    },
+    "ArtifactKind": {
+      "enum": [
+        "code_snapshot",
+        "context_pack",
+        "tool_output",
+        "patch",
+        "verification",
+        "report"
+      ],
+      "title": "ArtifactKind",
+      "type": "string"
+    },
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/ArtifactId"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ArtifactKind"
+        },
+        "media_type": {
+          "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$",
+          "title": "Media Type",
+          "type": "string"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/TenantId"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "artifact_id",
+        "kind",
+        "content_hash",
+        "media_type",
+        "size_bytes",
+        "sensitivity"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "CandidateId": {
+      "format": "uuid",
+      "title": "CandidateId",
+      "type": "string"
+    },
+    "EventId": {
+      "format": "uuid",
+      "title": "EventId",
+      "type": "string"
+    },
+    "IssueCounts": {
+      "additionalProperties": false,
+      "properties": {
+        "critical": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Critical",
+          "type": "integer"
+        },
+        "high": {
+          "default": 0,
+          "minimum": 0,
+          "title": "High",
+          "type": "integer"
+        },
+        "info": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Info",
+          "type": "integer"
+        },
+        "low": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Low",
+          "type": "integer"
+        },
+        "medium": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Medium",
+          "type": "integer"
+        }
+      },
+      "title": "IssueCounts",
+      "type": "object"
+    },
+    "PolicyDecisionKind": {
+      "enum": [
+        "allow",
+        "deny",
+        "require_approval"
+      ],
+      "title": "PolicyDecisionKind",
+      "type": "string"
+    },
+    "Sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "secret"
+      ],
+      "title": "Sensitivity",
+      "type": "string"
+    },
+    "TaskId": {
+      "format": "uuid",
+      "title": "TaskId",
+      "type": "string"
+    },
+    "TaskStatus": {
+      "enum": [
+        "queued",
+        "running",
+        "waiting_approval",
+        "completed",
+        "failed",
+        "cancelled"
+      ],
+      "title": "TaskStatus",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/review-task-projection/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_refs": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ArtifactRef"
+      },
+      "maxItems": 1024,
+      "title": "Artifact Refs",
+      "type": "array"
+    },
+    "best_candidate_id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CandidateId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "final_decision": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PolicyDecisionKind"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "issue_counts": {
+      "$ref": "#/$defs/IssueCounts",
+      "default": {
+        "critical": 0,
+        "high": 0,
+        "info": 0,
+        "low": 0,
+        "medium": 0
+      }
+    },
+    "last_event_id": {
+      "$ref": "#/$defs/EventId"
+    },
+    "status": {
+      "$ref": "#/$defs/TaskStatus"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "tenant_id",
+    "task_id",
+    "version",
+    "status",
+    "last_event_id"
+  ],
+  "title": "ReviewTaskProjection",
+  "type": "object"
+}

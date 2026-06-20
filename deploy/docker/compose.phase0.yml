@@ -1,0 +1,17 @@
+name: codereview-mas-phase0
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: codereview_mas
+      POSTGRES_USER: codereview_admin
+      POSTGRES_PASSWORD: phase0-local-only
+    ports:
+      - "55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codereview_admin -d codereview_mas"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    tmpfs:
+      - /var/lib/postgresql/data

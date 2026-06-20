@@ -1,0 +1,17 @@
+suite_id: phase0-smoke
+version: 1.0.0
+dataset: evals/datasets/phase0-golden-v1.jsonl
+expected: evals/expected/phase0-expected-v1.jsonl
+predictions: evals/expected/phase0-fixture-predictions-v1.jsonl
+baseline_report: evals/reports/phase0-smoke-baseline.json
+random_seed: 20260620
+status: draft
+provenance:
+  prompt_id: phase0.review-hypothesis
+  prompt_version: 1.0.0
+  model_name: no-model-fixture
+  model_profile: fixture-no-model
+  policy_version: phase0-policy-1
+  toolchain_version: phase0-runner-1.0.0
+  model_cost_microusd: 0
+  model_latency_ms: 0

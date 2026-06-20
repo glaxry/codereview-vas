@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "data"],
+  "properties": {
+    "event_id": {"type": "string", "format": "uuid"},
+    "producer_region": {"type": "string"},
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"const": "queued", "type": "string"},
+        "diagnostic_code": {"type": "string"}
+      }
+    }
+  }
+}

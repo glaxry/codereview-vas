@@ -1,0 +1,75 @@
+[project]
+name = "codereview-mas-phase0"
+version = "0.1.0"
+description = "CodeReview-MAS Phase 0 engineering foundation"
+requires-python = "==3.14.4"
+dependencies = [
+  "alembic>=1.16,<2",
+  "codereview-mas-contracts",
+  "codereview-mas-events",
+  "codereview-mas-model-gateway",
+  "codereview-mas-persistence",
+]
+
+[dependency-groups]
+dev = [
+  "jsonschema>=4.25,<5",
+  "mypy>=1.18,<2",
+  "pytest>=8.4,<10",
+  "pytest-cov>=7,<8",
+  "ruff>=0.14,<1",
+  "types-PyYAML>=6.0,<7",
+  "types-jsonschema>=4.25,<5",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = [
+  "packages/contracts",
+  "packages/events",
+  "packages/model_gateway",
+  "packages/persistence",
+]
+
+[tool.uv.sources]
+codereview-mas-contracts = { workspace = true }
+codereview-mas-events = { workspace = true }
+codereview-mas-model-gateway = { workspace = true }
+codereview-mas-persistence = { workspace = true }
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+extend-exclude = ["packages/contracts/generated"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+show_error_codes = true
+exclude = ["packages/contracts/generated"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-config --strict-markers --basetemp=.pytest-tmp"
+markers = [
+  "postgres: requires a PostgreSQL 16 database",
+]
+
+[tool.coverage.run]
+branch = true
+source = [
+  "codereview_mas_contracts",
+  "codereview_mas_events",
+  "codereview_mas_model_gateway",
+  "codereview_mas_persistence",
+]

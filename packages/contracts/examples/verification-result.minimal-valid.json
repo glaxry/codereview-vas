@@ -1,0 +1,59 @@
+{
+  "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
+  "baseline": {
+    "artifact_id": "00000000-0000-4000-8000-000000000004",
+    "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "tool_output",
+    "media_type": "application/json",
+    "sensitivity": "internal",
+    "size_bytes": 128,
+    "tenant_id": "00000000-0000-4000-8000-000000000001"
+  },
+  "candidate_id": "00000000-0000-4000-8000-00000000000a",
+  "checks": [
+    {
+      "check_id": "syntax",
+      "duration_ms": 20,
+      "error_code": null,
+      "output": {
+        "artifact_id": "00000000-0000-4000-8000-000000000004",
+        "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "tool_output",
+        "media_type": "application/json",
+        "sensitivity": "internal",
+        "size_bytes": 128,
+        "tenant_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "status": "passed"
+    }
+  ],
+  "completed_at": "2026-06-20T08:00:00Z",
+  "coverage": {
+    "diff_branch_coverage": 0.8,
+    "diff_line_coverage": 0.95,
+    "total_coverage_delta": 0.01
+  },
+  "decision": "pass",
+  "flaky_tests": [],
+  "hard_gate_passed": true,
+  "result": {
+    "artifact_id": "00000000-0000-4000-8000-000000000005",
+    "content_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "kind": "patch",
+    "media_type": "text/x-diff",
+    "sensitivity": "internal",
+    "size_bytes": 256,
+    "tenant_id": "00000000-0000-4000-8000-000000000001"
+  },
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "test_transitions": [
+    {
+      "base_status": "failed",
+      "candidate_status": "passed",
+      "semantic": "fail_to_pass",
+      "test_id": "test-empty-token"
+    }
+  ],
+  "verification_id": "00000000-0000-4000-8000-00000000000b"
+}

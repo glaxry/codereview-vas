@@ -1,0 +1,7 @@
+{
+  "commands": [
+    "python -m pytest tests/unit -q"
+  ],
+  "timeout_seconds": 300,
+  "unexpected_phase0_field": true
+}

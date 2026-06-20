@@ -1,0 +1,48 @@
+{
+  "artifact_refs": [
+    {
+      "artifact_id": "00000000-0000-4000-8000-000000000004",
+      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "tool_output",
+      "media_type": "application/json",
+      "sensitivity": "internal",
+      "size_bytes": 128,
+      "tenant_id": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "causation_id": "00000000-0000-4000-8000-000000000016",
+  "correlation_id": "00000000-0000-4000-8000-000000000002",
+  "data": {
+    "final_artifact": {
+      "artifact_id": "00000000-0000-4000-8000-000000000004",
+      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "tool_output",
+      "media_type": "application/json",
+      "sensitivity": "internal",
+      "size_bytes": 128,
+      "tenant_id": "00000000-0000-4000-8000-000000000001"
+    },
+    "status": "completed"
+  },
+  "datacontenttype": "application/json",
+  "event_id": "00000000-0000-4000-8000-000000000017",
+  "event_type": "codereview.task.completed.v1",
+  "occurred_at": "2026-06-20T08:00:03Z",
+  "producer": {
+    "instance_id": "fixture-01",
+    "name": "phase0-fixture",
+    "version": "1.0.0"
+  },
+  "schema_artifact_version": "1.0.0",
+  "sequence": 4,
+  "source": "/phase0/fixture",
+  "specversion": "1.0",
+  "subject": "task-lifecycle",
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "trace_context": {
+    "traceparent": "00-11111111111111111111111111111111-2222222222222222-01",
+    "tracestate": null
+  },
+  "wire_major": 1
+}

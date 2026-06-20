@@ -1,0 +1,14 @@
+{
+  "conflict_set_id": "00000000-0000-4000-8000-000000000032",
+  "memory_ids": [
+    "00000000-0000-4000-8000-000000000030",
+    "00000000-0000-4000-8000-000000000031"
+  ],
+  "repository_id": "00000000-0000-4000-8000-00000000000d",
+  "resolution_memory_id": null,
+  "resolved_at": null,
+  "status": "open",
+  "subject_fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "unexpected_phase0_field": true
+}

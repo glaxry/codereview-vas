@@ -1,0 +1,27 @@
+{
+  "artifact_refs": [
+    {
+      "artifact_id": "00000000-0000-4000-8000-000000000004",
+      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "tool_output",
+      "media_type": "application/json",
+      "sensitivity": "internal",
+      "size_bytes": 128,
+      "tenant_id": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "best_candidate_id": null,
+  "final_decision": null,
+  "issue_counts": {
+    "critical": 0,
+    "high": 0,
+    "info": 0,
+    "low": 0,
+    "medium": 0
+  },
+  "last_event_id": "00000000-0000-4000-8000-000000000017",
+  "status": "completed",
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "version": 4
+}

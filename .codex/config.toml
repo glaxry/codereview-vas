@@ -1,0 +1,14 @@
+# Project-scoped Codex defaults. Loaded only for trusted projects.
+
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+web_search = "cached"
+model_reasoning_effort = "high"
+personality = "pragmatic"
+
+# Root AGENTS.md stays compact; nested files add subsystem rules.
+project_doc_max_bytes = 65536
+
+[features]
+multi_agent = true
+shell_snapshot = true

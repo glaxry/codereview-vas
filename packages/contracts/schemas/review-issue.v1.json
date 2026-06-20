@@ -1,0 +1,394 @@
+{
+  "$defs": {
+    "ArtifactId": {
+      "format": "uuid",
+      "title": "ArtifactId",
+      "type": "string"
+    },
+    "ArtifactKind": {
+      "enum": [
+        "code_snapshot",
+        "context_pack",
+        "tool_output",
+        "patch",
+        "verification",
+        "report"
+      ],
+      "title": "ArtifactKind",
+      "type": "string"
+    },
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/ArtifactId"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ArtifactKind"
+        },
+        "media_type": {
+          "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$",
+          "title": "Media Type",
+          "type": "string"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/TenantId"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "artifact_id",
+        "kind",
+        "content_hash",
+        "media_type",
+        "size_bytes",
+        "sensitivity"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "CodeLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "end_line": {
+          "minimum": 1,
+          "title": "End Line",
+          "type": "integer"
+        },
+        "path": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "start_line": {
+          "minimum": 1,
+          "title": "Start Line",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "start_line",
+        "end_line",
+        "content_hash"
+      ],
+      "title": "CodeLocation",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/EvidenceId"
+        },
+        "kind": {
+          "$ref": "#/$defs/EvidenceKind"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CodeLocation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "strength": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Strength",
+          "type": "number"
+        },
+        "summary": {
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "task_id": {
+          "$ref": "#/$defs/TaskId"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/TenantId"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "tenant_id",
+        "task_id",
+        "kind",
+        "summary",
+        "artifact",
+        "strength"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "EvidenceId": {
+      "format": "uuid",
+      "title": "EvidenceId",
+      "type": "string"
+    },
+    "EvidenceKind": {
+      "enum": [
+        "code",
+        "symbol",
+        "static_analysis",
+        "test_failure",
+        "runtime",
+        "advisory",
+        "human_confirmation"
+      ],
+      "title": "EvidenceKind",
+      "type": "string"
+    },
+    "IssueCategory": {
+      "enum": [
+        "correctness",
+        "security",
+        "performance",
+        "concurrency",
+        "reliability",
+        "maintainability"
+      ],
+      "title": "IssueCategory",
+      "type": "string"
+    },
+    "IssueId": {
+      "format": "uuid",
+      "title": "IssueId",
+      "type": "string"
+    },
+    "IssueStatus": {
+      "enum": [
+        "hypothesis",
+        "grounded",
+        "accepted",
+        "rejected",
+        "fixed",
+        "human_review"
+      ],
+      "title": "IssueStatus",
+      "type": "string"
+    },
+    "Novelty": {
+      "enum": [
+        "introduced",
+        "pre_existing",
+        "unknown"
+      ],
+      "title": "Novelty",
+      "type": "string"
+    },
+    "Sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "secret"
+      ],
+      "title": "Sensitivity",
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "TaskId": {
+      "format": "uuid",
+      "title": "TaskId",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    },
+    "ToolInvocationId": {
+      "format": "uuid",
+      "title": "ToolInvocationId",
+      "type": "string"
+    },
+    "ToolInvocationRef": {
+      "additionalProperties": false,
+      "properties": {
+        "invocation_id": {
+          "$ref": "#/$defs/ToolInvocationId"
+        },
+        "tool_name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Tool Name",
+          "type": "string"
+        },
+        "tool_version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+          "title": "Tool Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "invocation_id",
+        "tool_name",
+        "tool_version"
+      ],
+      "title": "ToolInvocationRef",
+      "type": "object"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/review-issue/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "affected_symbols": {
+      "default": [],
+      "items": {
+        "maxLength": 256,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 256,
+      "title": "Affected Symbols",
+      "type": "array"
+    },
+    "category": {
+      "$ref": "#/$defs/IssueCategory"
+    },
+    "claim": {
+      "minLength": 1,
+      "title": "Claim",
+      "type": "string"
+    },
+    "confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "counter_evidence": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "maxItems": 128,
+      "title": "Counter Evidence",
+      "type": "array"
+    },
+    "detector_versions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ToolInvocationRef"
+      },
+      "maxItems": 64,
+      "title": "Detector Versions",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "fingerprint": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Fingerprint",
+      "type": "string"
+    },
+    "impact": {
+      "minLength": 1,
+      "title": "Impact",
+      "type": "string"
+    },
+    "issue_id": {
+      "$ref": "#/$defs/IssueId"
+    },
+    "location": {
+      "$ref": "#/$defs/CodeLocation"
+    },
+    "novelty": {
+      "$ref": "#/$defs/Novelty"
+    },
+    "proposed_fix_intent": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Proposed Fix Intent"
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity"
+    },
+    "status": {
+      "$ref": "#/$defs/IssueStatus"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId"
+    },
+    "title": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "issue_id",
+    "tenant_id",
+    "task_id",
+    "fingerprint",
+    "category",
+    "severity",
+    "confidence",
+    "novelty",
+    "title",
+    "claim",
+    "location",
+    "evidence",
+    "impact",
+    "status"
+  ],
+  "title": "ReviewIssue",
+  "type": "object"
+}

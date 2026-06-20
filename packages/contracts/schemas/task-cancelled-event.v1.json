@@ -1,0 +1,285 @@
+{
+  "$defs": {
+    "ArtifactId": {
+      "format": "uuid",
+      "title": "ArtifactId",
+      "type": "string"
+    },
+    "ArtifactKind": {
+      "enum": [
+        "code_snapshot",
+        "context_pack",
+        "tool_output",
+        "patch",
+        "verification",
+        "report"
+      ],
+      "title": "ArtifactKind",
+      "type": "string"
+    },
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/ArtifactId"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ArtifactKind"
+        },
+        "media_type": {
+          "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$",
+          "title": "Media Type",
+          "type": "string"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/TenantId"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "artifact_id",
+        "kind",
+        "content_hash",
+        "media_type",
+        "size_bytes",
+        "sensitivity"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "CommandId": {
+      "format": "uuid",
+      "title": "CommandId",
+      "type": "string"
+    },
+    "EventId": {
+      "format": "uuid",
+      "title": "EventId",
+      "type": "string"
+    },
+    "ProducerMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "instance_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Instance Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "instance_id"
+      ],
+      "title": "ProducerMetadata",
+      "type": "object"
+    },
+    "Sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "secret"
+      ],
+      "title": "Sensitivity",
+      "type": "string"
+    },
+    "TaskCancelledData": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "status": {
+          "const": "cancelled",
+          "default": "cancelled",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "TaskCancelledData",
+      "type": "object"
+    },
+    "TaskId": {
+      "format": "uuid",
+      "title": "TaskId",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    },
+    "TraceContext": {
+      "additionalProperties": false,
+      "properties": {
+        "traceparent": {
+          "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$",
+          "title": "Traceparent",
+          "type": "string"
+        },
+        "tracestate": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tracestate"
+        }
+      },
+      "required": [
+        "traceparent"
+      ],
+      "title": "TraceContext",
+      "type": "object"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/task-cancelled-event/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_refs": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ArtifactRef"
+      },
+      "maxItems": 128,
+      "title": "Artifact Refs",
+      "type": "array"
+    },
+    "causation_id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CommandId"
+        },
+        {
+          "$ref": "#/$defs/EventId"
+        }
+      ],
+      "title": "Causation Id"
+    },
+    "correlation_id": {
+      "$ref": "#/$defs/TaskId"
+    },
+    "data": {
+      "$ref": "#/$defs/TaskCancelledData"
+    },
+    "datacontenttype": {
+      "const": "application/json",
+      "default": "application/json",
+      "title": "Datacontenttype",
+      "type": "string"
+    },
+    "event_id": {
+      "$ref": "#/$defs/EventId"
+    },
+    "event_type": {
+      "const": "codereview.task.cancelled.v1",
+      "default": "codereview.task.cancelled.v1",
+      "title": "Event Type",
+      "type": "string"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+    },
+    "producer": {
+      "$ref": "#/$defs/ProducerMetadata"
+    },
+    "schema_artifact_version": {
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+      "title": "Schema Artifact Version",
+      "type": "string"
+    },
+    "sequence": {
+      "minimum": 1,
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "source": {
+      "pattern": "^/[a-z0-9/_-]+$",
+      "title": "Source",
+      "type": "string"
+    },
+    "specversion": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Specversion",
+      "type": "string"
+    },
+    "subject": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Subject",
+      "type": "string"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId"
+    },
+    "trace_context": {
+      "$ref": "#/$defs/TraceContext"
+    },
+    "wire_major": {
+      "const": 1,
+      "default": 1,
+      "title": "Wire Major",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "event_id",
+    "schema_artifact_version",
+    "source",
+    "subject",
+    "occurred_at",
+    "tenant_id",
+    "task_id",
+    "sequence",
+    "producer",
+    "correlation_id",
+    "causation_id",
+    "trace_context",
+    "data"
+  ],
+  "title": "TaskCancelledEvent",
+  "type": "object"
+}

@@ -1,0 +1,16 @@
+{
+  "check_id": "syntax",
+  "duration_ms": 20,
+  "error_code": null,
+  "output": {
+    "artifact_id": "00000000-0000-4000-8000-000000000004",
+    "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "tool_output",
+    "media_type": "application/json",
+    "sensitivity": "internal",
+    "size_bytes": 128,
+    "tenant_id": "00000000-0000-4000-8000-000000000001"
+  },
+  "status": "passed",
+  "unexpected_phase0_field": true
+}

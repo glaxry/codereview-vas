@@ -1,0 +1,30 @@
+{
+  "artifact_refs": [],
+  "causation_id": "00000000-0000-4000-8000-000000000015",
+  "correlation_id": "00000000-0000-4000-8000-000000000002",
+  "data": {
+    "lease_expires_at": "2026-06-20T08:01:00Z",
+    "worker_id": "worker-fixture-01"
+  },
+  "datacontenttype": "application/json",
+  "event_id": "00000000-0000-4000-8000-00000000001b",
+  "event_type": "codereview.worker.heartbeat-recorded.v1",
+  "occurred_at": "2026-06-20T08:00:02Z",
+  "producer": {
+    "instance_id": "fixture-01",
+    "name": "phase0-fixture",
+    "version": "1.0.0"
+  },
+  "schema_artifact_version": "1.0.0",
+  "sequence": 3,
+  "source": "/phase0/fixture",
+  "specversion": "1.0",
+  "subject": "worker-lease",
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "trace_context": {
+    "traceparent": "00-11111111111111111111111111111111-2222222222222222-01",
+    "tracestate": null
+  },
+  "wire_major": 1
+}

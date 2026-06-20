@@ -1,0 +1,6 @@
+{
+  "diff_branch_coverage": 0.8,
+  "diff_line_coverage": 0.95,
+  "total_coverage_delta": 0.01,
+  "unexpected_phase0_field": true
+}

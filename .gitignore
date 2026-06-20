@@ -1,0 +1,13 @@
+.venv/
+.mypy_cache/
+.pytest_cache/
+.pytest-tmp/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+__pycache__/
+*.py[cod]
+node_modules/
+.env
+evals/reports/generated/

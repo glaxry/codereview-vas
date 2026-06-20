@@ -1,0 +1,32 @@
+{
+  "$id": "https://schemas.codereview-mas.dev/contracts/coverage-delta/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "diff_branch_coverage": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Diff Branch Coverage",
+      "type": "number"
+    },
+    "diff_line_coverage": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Diff Line Coverage",
+      "type": "number"
+    },
+    "total_coverage_delta": {
+      "maximum": 1.0,
+      "minimum": -1.0,
+      "title": "Total Coverage Delta",
+      "type": "number"
+    }
+  },
+  "required": [
+    "diff_line_coverage",
+    "diff_branch_coverage",
+    "total_coverage_delta"
+  ],
+  "title": "CoverageDelta",
+  "type": "object"
+}

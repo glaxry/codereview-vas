@@ -1,0 +1,51 @@
+{
+  "$defs": {
+    "CheckStatus": {
+      "enum": [
+        "passed",
+        "failed",
+        "skipped",
+        "error"
+      ],
+      "title": "CheckStatus",
+      "type": "string"
+    },
+    "TestSemantic": {
+      "enum": [
+        "fail_to_pass",
+        "pass_to_pass",
+        "new_behavior"
+      ],
+      "title": "TestSemantic",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/test-transition/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "base_status": {
+      "$ref": "#/$defs/CheckStatus"
+    },
+    "candidate_status": {
+      "$ref": "#/$defs/CheckStatus"
+    },
+    "semantic": {
+      "$ref": "#/$defs/TestSemantic"
+    },
+    "test_id": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Test Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "test_id",
+    "semantic",
+    "base_status",
+    "candidate_status"
+  ],
+  "title": "TestTransition",
+  "type": "object"
+}

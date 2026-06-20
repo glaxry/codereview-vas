@@ -1,0 +1,97 @@
+{
+  "$defs": {
+    "ConflictSetId": {
+      "format": "uuid",
+      "title": "ConflictSetId",
+      "type": "string"
+    },
+    "ConflictStatus": {
+      "enum": [
+        "open",
+        "resolved"
+      ],
+      "title": "ConflictStatus",
+      "type": "string"
+    },
+    "MemoryId": {
+      "format": "uuid",
+      "title": "MemoryId",
+      "type": "string"
+    },
+    "RepositoryId": {
+      "format": "uuid",
+      "title": "RepositoryId",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/conflict-set/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "conflict_set_id": {
+      "$ref": "#/$defs/ConflictSetId"
+    },
+    "memory_ids": {
+      "items": {
+        "$ref": "#/$defs/MemoryId"
+      },
+      "maxItems": 32,
+      "minItems": 2,
+      "title": "Memory Ids",
+      "type": "array"
+    },
+    "repository_id": {
+      "$ref": "#/$defs/RepositoryId"
+    },
+    "resolution_memory_id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MemoryId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "resolved_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Resolved At"
+    },
+    "status": {
+      "$ref": "#/$defs/ConflictStatus"
+    },
+    "subject_fingerprint": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Subject Fingerprint",
+      "type": "string"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId"
+    }
+  },
+  "required": [
+    "conflict_set_id",
+    "tenant_id",
+    "repository_id",
+    "subject_fingerprint",
+    "memory_ids",
+    "status"
+  ],
+  "title": "ConflictSet",
+  "type": "object"
+}

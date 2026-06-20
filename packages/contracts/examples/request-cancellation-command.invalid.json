@@ -1,0 +1,25 @@
+{
+  "attempt": 1,
+  "budget": {
+    "max_cost_microusd": 0,
+    "max_model_tokens": 0,
+    "max_tool_calls": 0,
+    "timeout_seconds": 600
+  },
+  "command_id": "00000000-0000-4000-8000-00000000000e",
+  "data": {
+    "command_type": "request_cancellation",
+    "reason": "Maintainer cancelled the task."
+  },
+  "deadline": "2026-06-20T08:10:00Z",
+  "idempotency_key": "fixture:cancel:01",
+  "lease_seconds": 60,
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "trace_context": {
+    "traceparent": "00-11111111111111111111111111111111-2222222222222222-01",
+    "tracestate": null
+  },
+  "unexpected_phase0_field": true,
+  "workflow_version": "review-workflow-1"
+}

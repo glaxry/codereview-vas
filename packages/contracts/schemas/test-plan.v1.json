@@ -1,0 +1,29 @@
+{
+  "$id": "https://schemas.codereview-mas.dev/contracts/test-plan/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "commands": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Commands",
+      "type": "array"
+    },
+    "timeout_seconds": {
+      "exclusiveMinimum": 0,
+      "maximum": 86400,
+      "title": "Timeout Seconds",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "commands",
+    "timeout_seconds"
+  ],
+  "title": "TestPlan",
+  "type": "object"
+}

@@ -1,0 +1,173 @@
+{
+  "$defs": {
+    "Budget": {
+      "additionalProperties": false,
+      "properties": {
+        "max_cost_microusd": {
+          "minimum": 0,
+          "title": "Max Cost Microusd",
+          "type": "integer"
+        },
+        "max_model_tokens": {
+          "minimum": 0,
+          "title": "Max Model Tokens",
+          "type": "integer"
+        },
+        "max_tool_calls": {
+          "minimum": 0,
+          "title": "Max Tool Calls",
+          "type": "integer"
+        },
+        "timeout_seconds": {
+          "exclusiveMinimum": 0,
+          "maximum": 86400,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_model_tokens",
+        "max_tool_calls",
+        "max_cost_microusd",
+        "timeout_seconds"
+      ],
+      "title": "Budget",
+      "type": "object"
+    },
+    "CommandId": {
+      "format": "uuid",
+      "title": "CommandId",
+      "type": "string"
+    },
+    "StartReviewData": {
+      "additionalProperties": false,
+      "properties": {
+        "base_sha": {
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+          "title": "Base Sha",
+          "type": "string"
+        },
+        "command_type": {
+          "const": "start_review",
+          "default": "start_review",
+          "title": "Command Type",
+          "type": "string"
+        },
+        "head_sha": {
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+          "title": "Head Sha",
+          "type": "string"
+        }
+      },
+      "required": [
+        "base_sha",
+        "head_sha"
+      ],
+      "title": "StartReviewData",
+      "type": "object"
+    },
+    "TaskId": {
+      "format": "uuid",
+      "title": "TaskId",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    },
+    "TraceContext": {
+      "additionalProperties": false,
+      "properties": {
+        "traceparent": {
+          "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$",
+          "title": "Traceparent",
+          "type": "string"
+        },
+        "tracestate": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tracestate"
+        }
+      },
+      "required": [
+        "traceparent"
+      ],
+      "title": "TraceContext",
+      "type": "object"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/start-review-command/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "attempt": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Attempt",
+      "type": "integer"
+    },
+    "budget": {
+      "$ref": "#/$defs/Budget"
+    },
+    "command_id": {
+      "$ref": "#/$defs/CommandId"
+    },
+    "data": {
+      "$ref": "#/$defs/StartReviewData"
+    },
+    "deadline": {
+      "format": "date-time",
+      "title": "Deadline",
+      "type": "string"
+    },
+    "idempotency_key": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$",
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "lease_seconds": {
+      "exclusiveMinimum": 0,
+      "maximum": 86400,
+      "title": "Lease Seconds",
+      "type": "integer"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId"
+    },
+    "trace_context": {
+      "$ref": "#/$defs/TraceContext"
+    },
+    "workflow_version": {
+      "pattern": "^[a-z][a-z0-9-]{1,62}[a-z0-9]$",
+      "title": "Workflow Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "command_id",
+    "tenant_id",
+    "task_id",
+    "idempotency_key",
+    "attempt",
+    "deadline",
+    "lease_seconds",
+    "trace_context",
+    "workflow_version",
+    "budget",
+    "data"
+  ],
+  "title": "StartReviewCommand",
+  "type": "object"
+}

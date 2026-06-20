@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "PolicyDecisionId": {
+      "format": "uuid",
+      "title": "PolicyDecisionId",
+      "type": "string"
+    },
+    "PolicyDecisionKind": {
+      "enum": [
+        "allow",
+        "deny",
+        "require_approval"
+      ],
+      "title": "PolicyDecisionKind",
+      "type": "string"
+    },
+    "RepositoryId": {
+      "format": "uuid",
+      "title": "RepositoryId",
+      "type": "string"
+    },
+    "TaskId": {
+      "format": "uuid",
+      "title": "TaskId",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    },
+    "VerificationId": {
+      "format": "uuid",
+      "title": "VerificationId",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/policy-decision/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "$ref": "#/$defs/PolicyDecisionKind"
+    },
+    "decision_id": {
+      "$ref": "#/$defs/PolicyDecisionId"
+    },
+    "policy_version": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "reasons": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Reasons",
+      "type": "array"
+    },
+    "repository_id": {
+      "$ref": "#/$defs/RepositoryId"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId"
+    },
+    "verification_ids": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/VerificationId"
+      },
+      "maxItems": 64,
+      "title": "Verification Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "decision_id",
+    "tenant_id",
+    "repository_id",
+    "task_id",
+    "decision",
+    "policy_version",
+    "reasons"
+  ],
+  "title": "PolicyDecision",
+  "type": "object"
+}

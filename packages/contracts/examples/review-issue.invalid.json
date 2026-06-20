@@ -1,0 +1,58 @@
+{
+  "affected_symbols": [
+    "auth.validate_token"
+  ],
+  "category": "security",
+  "claim": "An empty token reaches the signature verifier.",
+  "confidence": 0.95,
+  "counter_evidence": [],
+  "detector_versions": [
+    {
+      "invocation_id": "00000000-0000-4000-8000-000000000008",
+      "tool_name": "fixture-analyzer",
+      "tool_version": "1.0.0"
+    }
+  ],
+  "evidence": [
+    {
+      "artifact": {
+        "artifact_id": "00000000-0000-4000-8000-000000000004",
+        "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "tool_output",
+        "media_type": "application/json",
+        "sensitivity": "internal",
+        "size_bytes": 128,
+        "tenant_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "evidence_id": "00000000-0000-4000-8000-000000000006",
+      "kind": "static_analysis",
+      "location": {
+        "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "end_line": 12,
+        "path": "src/auth.py",
+        "start_line": 10
+      },
+      "strength": 0.95,
+      "summary": "Static analyzer confirms an empty-token branch.",
+      "task_id": "00000000-0000-4000-8000-000000000002",
+      "tenant_id": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "fingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "impact": "An unauthenticated request may be accepted.",
+  "issue_id": "00000000-0000-4000-8000-000000000009",
+  "location": {
+    "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "end_line": 12,
+    "path": "src/auth.py",
+    "start_line": 10
+  },
+  "novelty": "introduced",
+  "proposed_fix_intent": "Reject empty tokens before signature verification.",
+  "severity": "high",
+  "status": "grounded",
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "title": "Empty token bypasses validation",
+  "unexpected_phase0_field": true
+}

@@ -1,0 +1,7 @@
+{
+  "base_status": "failed",
+  "candidate_status": "passed",
+  "semantic": "fail_to_pass",
+  "test_id": "test-empty-token",
+  "unexpected_phase0_field": true
+}
