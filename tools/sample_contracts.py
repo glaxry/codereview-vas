@@ -29,20 +29,26 @@ from codereview_mas_contracts.common import (
     TraceContext,
 )
 from codereview_mas_contracts.domain import (
+    CandidateScore,
     CheckResult,
     ConflictSet,
     CoverageDelta,
     Evidence,
     MemoryRecord,
     PatchCandidate,
+    PatchCandidateBatch,
     PolicyDecision,
     ReviewIssue,
+    StaticAnalysisDelta,
+    TargetBlob,
+    TestCommand,
     TestPlan,
     TestTransition,
     VerificationResult,
 )
 from codereview_mas_contracts.enums import (
     ArtifactKind,
+    CheckKind,
     CheckStatus,
     CommandType,
     ConflictStatus,
@@ -232,6 +238,7 @@ ISSUE = ReviewIssue(
     detector_versions=(TOOL_INVOCATION,),
     status=IssueStatus.GROUNDED,
 )
+TARGET_BLOB = TargetBlob(path="src/auth.py", blob_sha="e" * 40)
 PATCH = PatchCandidate(
     candidate_id=CandidateId(UUID("00000000-0000-4000-8000-00000000000a")),
     tenant_id=TENANT_ID,
@@ -239,14 +246,39 @@ PATCH = PatchCandidate(
     issue_id=ISSUE.issue_id,
     base_sha=BASE_SHA,
     diff=PATCH_ARTIFACT,
+    target_blobs=(TARGET_BLOB,),
     changed_files=("src/auth.py",),
     changed_lines=6,
     intent="Reject empty tokens before verification.",
+    hypothesis="An explicit empty-token guard restores the authentication invariant.",
     assumptions=("Empty tokens are invalid by contract.",),
     risk_flags=(),
     generator=MODEL_INVOCATION,
+    generator_version="1.0.0",
 )
-TEST_PLAN = TestPlan(commands=("python -m pytest tests/unit -q",), timeout_seconds=300)
+PATCH_BATCH = PatchCandidateBatch(
+    candidates=(
+        PATCH,
+        PATCH.model_copy(
+            update={"candidate_id": CandidateId(UUID("00000000-0000-4000-8000-00000000005a"))}
+        ),
+    )
+)
+TEST_COMMAND = TestCommand(
+    command_id="existing-tests",
+    kind=CheckKind.EXISTING_TESTS,
+    argv=("python", "-m", "pytest", "tests/unit", "-q"),
+    working_directory=".",
+    timeout_seconds=300,
+    semantic=TestSemantic.PASS_TO_PASS,
+)
+TEST_PLAN = TestPlan(
+    plan_version="1.0.0",
+    base_sha=BASE_SHA,
+    commands=(TEST_COMMAND,),
+    timeout_seconds=300,
+    policy_version="phase2-policy-1",
+)
 TEST_TRANSITION = TestTransition(
     test_id="test-empty-token",
     semantic=TestSemantic.FAIL_TO_PASS,
@@ -255,14 +287,27 @@ TEST_TRANSITION = TestTransition(
 )
 CHECK_RESULT = CheckResult(
     check_id="syntax",
+    kind=CheckKind.SYNTAX,
     status=CheckStatus.PASSED,
     duration_ms=20,
     output=ARTIFACT,
+    tool=TOOL_INVOCATION,
+    exit_code=0,
 )
 COVERAGE = CoverageDelta(
+    changed_lines=20,
+    covered_changed_lines=19,
     diff_line_coverage=0.95,
+    changed_branches=5,
+    covered_changed_branches=4,
     diff_branch_coverage=0.80,
     total_coverage_delta=0.01,
+)
+STATIC_DELTA = StaticAnalysisDelta(
+    baseline_findings=1,
+    candidate_findings=0,
+    new_findings=0,
+    resolved_findings=1,
 )
 VERIFICATION = VerificationResult(
     verification_id=VerificationId(UUID("00000000-0000-4000-8000-00000000000b")),
@@ -271,13 +316,23 @@ VERIFICATION = VerificationResult(
     candidate_id=PATCH.candidate_id,
     base_sha=BASE_SHA,
     baseline=ARTIFACT,
+    test_plan=ARTIFACT,
     result=PATCH_ARTIFACT,
+    sandbox_image_digest=HASH_A,
     checks=(CHECK_RESULT,),
     test_transitions=(TEST_TRANSITION,),
     coverage=COVERAGE,
+    static_analysis=STATIC_DELTA,
     hard_gate_passed=True,
     decision=VerificationDecision.PASS,
     completed_at=BASE_TIME,
+)
+CANDIDATE_SCORE = CandidateScore(
+    candidate_id=PATCH.candidate_id,
+    hard_gate_passed=True,
+    rank=1,
+    score_micropoints=950_000,
+    reasons=("All hard gates passed with high diff coverage.",),
 )
 POLICY = PolicyDecision(
     decision_id=PolicyDecisionId(UUID("00000000-0000-4000-8000-00000000000c")),
@@ -288,6 +343,8 @@ POLICY = PolicyDecision(
     policy_version="phase0-policy-1",
     reasons=("All deterministic checks passed.",),
     verification_ids=(VERIFICATION.verification_id,),
+    candidate_scores=(CANDIDATE_SCORE,),
+    selected_candidate_id=PATCH.candidate_id,
 )
 MEMORY_ID = MemoryId(UUID("00000000-0000-4000-8000-000000000030"))
 RELATED_MEMORY_ID = MemoryId(UUID("00000000-0000-4000-8000-000000000031"))
@@ -785,6 +842,10 @@ SYNTHESIZE_PATCH_COMMAND = SynthesizePatchCommand.model_validate(
             accepted_issue=ARTIFACT,
             context_pack=CONTEXT_ARTIFACT,
             base_sha=BASE_SHA,
+            candidate_count=2,
+            generator_version="1.0.0",
+            max_changed_files=3,
+            max_changed_lines=120,
         ),
         "phase1:patch-contract-only:fixture",
     )
@@ -796,7 +857,10 @@ VERIFY_PATCH_COMMAND = VerifyPatchCommand.model_validate(
             input_artifact_refs=(PATCH_ARTIFACT,),
             patch_candidate=PATCH_ARTIFACT,
             base_sha=BASE_SHA,
+            test_plan=ARTIFACT,
+            baseline=ARTIFACT,
             sandbox_profile="phase1-deny-execution",
+            sandbox_image_digest=HASH_A,
         ),
         "phase1:verification-contract-only:fixture",
     )
@@ -946,12 +1010,17 @@ SAMPLES: tuple[BaseModel, ...] = (
     EVIDENCE,
     ISSUE,
     PATCH,
+    PATCH_BATCH,
+    TARGET_BLOB,
+    TEST_COMMAND,
     VERIFICATION,
     POLICY,
     TEST_PLAN,
     TEST_TRANSITION,
     CHECK_RESULT,
     COVERAGE,
+    STATIC_DELTA,
+    CANDIDATE_SCORE,
     MEMORY,
     CONFLICT,
     START_COMMAND,

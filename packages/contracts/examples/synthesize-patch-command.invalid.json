@@ -17,7 +17,9 @@
       "size_bytes": 128,
       "tenant_id": "00000000-0000-4000-8000-000000000001"
     },
+    "allow_test_changes": false,
     "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "candidate_count": 2,
     "command_type": "synthesize_patch",
     "context_pack": {
       "artifact_id": "00000000-0000-4000-8000-000000000040",
@@ -28,6 +30,7 @@
       "size_bytes": 512,
       "tenant_id": "00000000-0000-4000-8000-000000000001"
     },
+    "generator_version": "1.0.0",
     "input_artifact_refs": [
       {
         "artifact_id": "00000000-0000-4000-8000-000000000004",
@@ -47,7 +50,9 @@
         "size_bytes": 512,
         "tenant_id": "00000000-0000-4000-8000-000000000001"
       }
-    ]
+    ],
+    "max_changed_files": 3,
+    "max_changed_lines": 120
   },
   "deadline": "2026-06-20T08:05:00Z",
   "idempotency_key": "phase1:patch-contract-only:fixture",

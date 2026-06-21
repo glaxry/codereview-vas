@@ -1,7 +1,24 @@
 {
+  "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
   "commands": [
-    "python -m pytest tests/unit -q"
+    {
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "tests/unit",
+        "-q"
+      ],
+      "command_id": "existing-tests",
+      "kind": "existing_tests",
+      "semantic": "pass_to_pass",
+      "timeout_seconds": 300,
+      "working_directory": "."
+    }
   ],
+  "plan_version": "1.0.0",
+  "policy_version": "phase2-policy-1",
+  "regression_tests": null,
   "timeout_seconds": 300,
   "unexpected_phase0_field": true
 }

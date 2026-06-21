@@ -1,5 +1,18 @@
 # CodeReview-MAS
 
+## Phase 2 verification
+
+Phase 2 adds Python-only minimal Patch proposals, immutable baseline evidence,
+one detached worktree and bounded sandbox per candidate, fail-to-pass and
+pass-to-pass transitions, changed-line/branch coverage, and deterministic hard
+gates plus ranking. It does not commit, push, open a PR, merge, or enter Phase 3.
+
+Run the complete prerequisite and Phase 2 Gate:
+
+```powershell
+python -m uv run python -m tools.phase2_gate
+```
+
 面向 Pull Request 的证据驱动、多智能体代码审查与自动修复系统。
 
 当前仓库完成 Phase 1 Python PR 增量审查最小切片：安全 Git diff、Python
@@ -15,7 +28,7 @@ digest-pinned 非 root 容器基线。自动 Patch、仓库代码执行、前端
 - Python 3.14.4（必须精确匹配 `.python-version`）
 - uv 0.11.23 或兼容版本
 - Node.js 24 与 npm
-- Docker Desktop，或可用的 PostgreSQL 16 实例
+- Docker Desktop 29.4.1（本地唯一支持的容器运行时，不需要 WSL）
 
 ## 本地启动
 
@@ -39,10 +52,11 @@ python -m uv run python -m tools.phase_gate
 python -m uv run python -m tools.phase1_gate
 ```
 
-严格 D05 验收必须在 Linux rootless Docker daemon 上额外执行：
+本地 D05 验收使用 Docker Desktop：
 
-```bash
-python -m tools.check_sandbox_baseline --runtime --require-rootless-engine
+```powershell
+python -m uv run python -m tools.check_sandbox_baseline --runtime
+python -m uv run python -m tools.check_phase2_sandbox
 python -m tools.generate_sandbox_attestations
 ```
 

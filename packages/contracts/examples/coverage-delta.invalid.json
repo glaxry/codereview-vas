@@ -1,4 +1,8 @@
 {
+  "changed_branches": 5,
+  "changed_lines": 20,
+  "covered_changed_branches": 4,
+  "covered_changed_lines": 19,
   "diff_branch_coverage": 0.8,
   "diff_line_coverage": 0.95,
   "total_coverage_delta": 0.01,

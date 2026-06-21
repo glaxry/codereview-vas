@@ -48,6 +48,8 @@ export type ModelName = string;
 export type ModelProfile = string;
 export type PromptId = string;
 export type PromptVersion = string;
+export type GeneratorVersion = string;
+export type Hypothesis = string;
 export type Intent = string;
 /**
  * This interface was referenced by `PatchListResponse`'s JSON-Schema
@@ -59,6 +61,13 @@ export type IssueId = string;
  */
 export type RiskFlags = string[];
 export type PatchCandidateStatus = "proposed" | "verification_pending" | "verified" | "rejected" | "superseded";
+/**
+ * @minItems 1
+ * @maxItems 3
+ */
+export type TargetBlobs = [TargetBlob] | [TargetBlob, TargetBlob] | [TargetBlob, TargetBlob, TargetBlob];
+export type BlobSha = string;
+export type Path = string;
 /**
  * This interface was referenced by `PatchListResponse`'s JSON-Schema
  * via the `definition` "TaskId".
@@ -90,10 +99,13 @@ export interface PatchCandidate {
   changed_lines: ChangedLines;
   diff: ArtifactRef;
   generator: ModelInvocationRef;
+  generator_version: GeneratorVersion;
+  hypothesis: Hypothesis;
   intent: Intent;
   issue_id: IssueId;
   risk_flags?: RiskFlags;
   status?: PatchCandidateStatus;
+  target_blobs: TargetBlobs;
   task_id: TaskId;
   tenant_id: TenantId;
 }
@@ -120,4 +132,12 @@ export interface ModelInvocationRef {
   model_profile: ModelProfile;
   prompt_id: PromptId;
   prompt_version: PromptVersion;
+}
+/**
+ * This interface was referenced by `PatchListResponse`'s JSON-Schema
+ * via the `definition` "TargetBlob".
+ */
+export interface TargetBlob {
+  blob_sha: BlobSha;
+  path: Path;
 }

@@ -39,3 +39,17 @@ tool/model/schema failure, missing Artifact and late result.
 uv run pytest tests/unit/workflow tests/contract/contracts -q
 uv run pytest tests/integration/workflow tests/replay -q
 ```
+
+## Phase 2 Patch and Verification boundary
+
+`phase2_worker_policies()` changes only two permissions. Patch Synthesis may
+call the internal model gateway and write Patch Artifacts, but it cannot access
+a workspace or execute repository code. Verification cannot call a model or
+network; it alone receives a writable candidate worktree and may invoke the
+pinned `git`, `python`, `pytest`, `coverage` and `ruff` toolchain.
+
+Patch commands require two or three candidates, base SHA, candidate/file/line
+budgets and generator version. Verification commands require immutable Patch,
+TestPlan and baseline Artifact references plus the sandbox profile and image
+digest. The lifecycle runtime makes duplicate commands stable, handles
+cancellation before side effects and rejects results after deadlines or leases.

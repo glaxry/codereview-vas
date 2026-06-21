@@ -1,17 +1,200 @@
 {
+  "$defs": {
+    "ArtifactId": {
+      "format": "uuid",
+      "title": "ArtifactId",
+      "type": "string"
+    },
+    "ArtifactKind": {
+      "enum": [
+        "code_snapshot",
+        "context_pack",
+        "tool_output",
+        "patch",
+        "verification",
+        "report"
+      ],
+      "title": "ArtifactKind",
+      "type": "string"
+    },
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/ArtifactId"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ArtifactKind"
+        },
+        "media_type": {
+          "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$",
+          "title": "Media Type",
+          "type": "string"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/TenantId"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "artifact_id",
+        "kind",
+        "content_hash",
+        "media_type",
+        "size_bytes",
+        "sensitivity"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "CheckKind": {
+      "enum": [
+        "patch_apply",
+        "syntax",
+        "build",
+        "static_analysis",
+        "existing_tests",
+        "regression_tests",
+        "coverage",
+        "diff_coverage"
+      ],
+      "title": "CheckKind",
+      "type": "string"
+    },
+    "Sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "secret"
+      ],
+      "title": "Sensitivity",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    },
+    "TestCommand": {
+      "additionalProperties": false,
+      "properties": {
+        "argv": {
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Argv",
+          "type": "array"
+        },
+        "command_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Command Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/CheckKind"
+        },
+        "semantic": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TestSemantic"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "timeout_seconds": {
+          "exclusiveMinimum": 0,
+          "maximum": 3600,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        },
+        "working_directory": {
+          "default": ".",
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Working Directory",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command_id",
+        "kind",
+        "argv",
+        "timeout_seconds"
+      ],
+      "title": "TestCommand",
+      "type": "object"
+    },
+    "TestSemantic": {
+      "enum": [
+        "fail_to_pass",
+        "pass_to_pass",
+        "new_behavior"
+      ],
+      "title": "TestSemantic",
+      "type": "string"
+    }
+  },
   "$id": "https://schemas.codereview-mas.dev/contracts/test-plan/1.0.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "base_sha": {
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "title": "Base Sha",
+      "type": "string"
+    },
     "commands": {
       "items": {
-        "minLength": 1,
-        "type": "string"
+        "$ref": "#/$defs/TestCommand"
       },
       "maxItems": 64,
       "minItems": 1,
       "title": "Commands",
       "type": "array"
+    },
+    "plan_version": {
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+      "title": "Plan Version",
+      "type": "string"
+    },
+    "policy_version": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "regression_tests": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "timeout_seconds": {
       "exclusiveMinimum": 0,
@@ -21,8 +204,11 @@
     }
   },
   "required": [
+    "plan_version",
+    "base_sha",
     "commands",
-    "timeout_seconds"
+    "timeout_seconds",
+    "policy_version"
   ],
   "title": "TestPlan",
   "type": "object"

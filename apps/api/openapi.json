@@ -116,6 +116,20 @@
         "title": "CandidateId",
         "type": "string"
       },
+      "CheckKind": {
+        "enum": [
+          "patch_apply",
+          "syntax",
+          "build",
+          "static_analysis",
+          "existing_tests",
+          "regression_tests",
+          "coverage",
+          "diff_coverage"
+        ],
+        "title": "CheckKind",
+        "type": "string"
+      },
       "CheckResult": {
         "additionalProperties": false,
         "properties": {
@@ -130,18 +144,31 @@
             "title": "Duration Ms",
             "type": "integer"
           },
-          "error_code": {
+          "exit_code": {
             "anyOf": [
               {
-                "maxLength": 256,
-                "minLength": 1,
-                "type": "string"
+                "maximum": 255.0,
+                "minimum": -1.0,
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Error Code"
+            "title": "Exit Code"
+          },
+          "failure_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationFailureKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CheckKind"
           },
           "output": {
             "anyOf": [
@@ -155,12 +182,17 @@
           },
           "status": {
             "$ref": "#/components/schemas/CheckStatus"
+          },
+          "tool": {
+            "$ref": "#/components/schemas/ToolInvocationRef"
           }
         },
         "required": [
           "check_id",
+          "kind",
           "status",
-          "duration_ms"
+          "duration_ms",
+          "tool"
         ],
         "title": "CheckResult",
         "type": "object"
@@ -212,6 +244,26 @@
       "CoverageDelta": {
         "additionalProperties": false,
         "properties": {
+          "changed_branches": {
+            "minimum": 0.0,
+            "title": "Changed Branches",
+            "type": "integer"
+          },
+          "changed_lines": {
+            "minimum": 1.0,
+            "title": "Changed Lines",
+            "type": "integer"
+          },
+          "covered_changed_branches": {
+            "minimum": 0.0,
+            "title": "Covered Changed Branches",
+            "type": "integer"
+          },
+          "covered_changed_lines": {
+            "minimum": 0.0,
+            "title": "Covered Changed Lines",
+            "type": "integer"
+          },
           "diff_branch_coverage": {
             "maximum": 1.0,
             "minimum": 0.0,
@@ -232,7 +284,11 @@
           }
         },
         "required": [
+          "changed_lines",
+          "covered_changed_lines",
           "diff_line_coverage",
+          "changed_branches",
+          "covered_changed_branches",
           "diff_branch_coverage",
           "total_coverage_delta"
         ],
@@ -540,6 +596,16 @@
           "generator": {
             "$ref": "#/components/schemas/ModelInvocationRef"
           },
+          "generator_version": {
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+            "title": "Generator Version",
+            "type": "string"
+          },
+          "hypothesis": {
+            "minLength": 1,
+            "title": "Hypothesis",
+            "type": "string"
+          },
           "intent": {
             "minLength": 1,
             "title": "Intent",
@@ -563,6 +629,15 @@
             "$ref": "#/components/schemas/PatchCandidateStatus",
             "default": "proposed"
           },
+          "target_blobs": {
+            "items": {
+              "$ref": "#/components/schemas/TargetBlob"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Target Blobs",
+            "type": "array"
+          },
           "task_id": {
             "$ref": "#/components/schemas/TaskId"
           },
@@ -577,10 +652,13 @@
           "issue_id",
           "base_sha",
           "diff",
+          "target_blobs",
           "changed_files",
           "changed_lines",
           "intent",
-          "generator"
+          "hypothesis",
+          "generator",
+          "generator_version"
         ],
         "title": "PatchCandidate",
         "type": "object"
@@ -889,6 +967,61 @@
         "title": "Severity",
         "type": "string"
       },
+      "StaticAnalysisDelta": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_findings": {
+            "minimum": 0.0,
+            "title": "Baseline Findings",
+            "type": "integer"
+          },
+          "candidate_findings": {
+            "minimum": 0.0,
+            "title": "Candidate Findings",
+            "type": "integer"
+          },
+          "new_findings": {
+            "minimum": 0.0,
+            "title": "New Findings",
+            "type": "integer"
+          },
+          "resolved_findings": {
+            "minimum": 0.0,
+            "title": "Resolved Findings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "baseline_findings",
+          "candidate_findings",
+          "new_findings",
+          "resolved_findings"
+        ],
+        "title": "StaticAnalysisDelta",
+        "type": "object"
+      },
+      "TargetBlob": {
+        "additionalProperties": false,
+        "properties": {
+          "blob_sha": {
+            "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+            "title": "Blob Sha",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "blob_sha"
+        ],
+        "title": "TargetBlob",
+        "type": "object"
+      },
       "TaskId": {
         "format": "uuid",
         "title": "TaskId",
@@ -1023,10 +1156,22 @@
         "enum": [
           "pass",
           "fail",
+          "inconclusive",
           "human_review",
           "budget_exhausted"
         ],
         "title": "VerificationDecision",
+        "type": "string"
+      },
+      "VerificationFailureKind": {
+        "enum": [
+          "infrastructure",
+          "test",
+          "patch",
+          "budget",
+          "cancelled"
+        ],
+        "title": "VerificationFailureKind",
         "type": "string"
       },
       "VerificationId": {
@@ -1097,6 +1242,16 @@
           "decision": {
             "$ref": "#/components/schemas/VerificationDecision"
           },
+          "failure_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationFailureKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "flaky_tests": {
             "default": [],
             "items": {
@@ -1115,11 +1270,29 @@
           "result": {
             "$ref": "#/components/schemas/ArtifactRef"
           },
+          "sandbox_image_digest": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Sandbox Image Digest",
+            "type": "string"
+          },
+          "static_analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StaticAnalysisDelta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "task_id": {
             "$ref": "#/components/schemas/TaskId"
           },
           "tenant_id": {
             "$ref": "#/components/schemas/TenantId"
+          },
+          "test_plan": {
+            "$ref": "#/components/schemas/ArtifactRef"
           },
           "test_transitions": {
             "default": [],
@@ -1141,7 +1314,9 @@
           "candidate_id",
           "base_sha",
           "baseline",
+          "test_plan",
           "result",
+          "sandbox_image_digest",
           "checks",
           "hard_gate_passed",
           "decision",

@@ -65,6 +65,20 @@
       "title": "CandidateId",
       "type": "string"
     },
+    "CheckKind": {
+      "enum": [
+        "patch_apply",
+        "syntax",
+        "build",
+        "static_analysis",
+        "existing_tests",
+        "regression_tests",
+        "coverage",
+        "diff_coverage"
+      ],
+      "title": "CheckKind",
+      "type": "string"
+    },
     "CheckResult": {
       "additionalProperties": false,
       "properties": {
@@ -79,19 +93,33 @@
           "title": "Duration Ms",
           "type": "integer"
         },
-        "error_code": {
+        "exit_code": {
           "anyOf": [
             {
-              "maxLength": 256,
-              "minLength": 1,
-              "type": "string"
+              "maximum": 255,
+              "minimum": -1,
+              "type": "integer"
             },
             {
               "type": "null"
             }
           ],
           "default": null,
-          "title": "Error Code"
+          "title": "Exit Code"
+        },
+        "failure_kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VerificationFailureKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "$ref": "#/$defs/CheckKind"
         },
         "output": {
           "anyOf": [
@@ -106,12 +134,17 @@
         },
         "status": {
           "$ref": "#/$defs/CheckStatus"
+        },
+        "tool": {
+          "$ref": "#/$defs/ToolInvocationRef"
         }
       },
       "required": [
         "check_id",
+        "kind",
         "status",
-        "duration_ms"
+        "duration_ms",
+        "tool"
       ],
       "title": "CheckResult",
       "type": "object"
@@ -129,6 +162,26 @@
     "CoverageDelta": {
       "additionalProperties": false,
       "properties": {
+        "changed_branches": {
+          "minimum": 0,
+          "title": "Changed Branches",
+          "type": "integer"
+        },
+        "changed_lines": {
+          "minimum": 1,
+          "title": "Changed Lines",
+          "type": "integer"
+        },
+        "covered_changed_branches": {
+          "minimum": 0,
+          "title": "Covered Changed Branches",
+          "type": "integer"
+        },
+        "covered_changed_lines": {
+          "minimum": 0,
+          "title": "Covered Changed Lines",
+          "type": "integer"
+        },
         "diff_branch_coverage": {
           "maximum": 1.0,
           "minimum": 0.0,
@@ -149,7 +202,11 @@
         }
       },
       "required": [
+        "changed_lines",
+        "covered_changed_lines",
         "diff_line_coverage",
+        "changed_branches",
+        "covered_changed_branches",
         "diff_branch_coverage",
         "total_coverage_delta"
       ],
@@ -165,6 +222,39 @@
       ],
       "title": "Sensitivity",
       "type": "string"
+    },
+    "StaticAnalysisDelta": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_findings": {
+          "minimum": 0,
+          "title": "Baseline Findings",
+          "type": "integer"
+        },
+        "candidate_findings": {
+          "minimum": 0,
+          "title": "Candidate Findings",
+          "type": "integer"
+        },
+        "new_findings": {
+          "minimum": 0,
+          "title": "New Findings",
+          "type": "integer"
+        },
+        "resolved_findings": {
+          "minimum": 0,
+          "title": "Resolved Findings",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "baseline_findings",
+        "candidate_findings",
+        "new_findings",
+        "resolved_findings"
+      ],
+      "title": "StaticAnalysisDelta",
+      "type": "object"
     },
     "TaskId": {
       "format": "uuid",
@@ -213,14 +303,57 @@
       "title": "TestTransition",
       "type": "object"
     },
+    "ToolInvocationId": {
+      "format": "uuid",
+      "title": "ToolInvocationId",
+      "type": "string"
+    },
+    "ToolInvocationRef": {
+      "additionalProperties": false,
+      "properties": {
+        "invocation_id": {
+          "$ref": "#/$defs/ToolInvocationId"
+        },
+        "tool_name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Tool Name",
+          "type": "string"
+        },
+        "tool_version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+          "title": "Tool Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "invocation_id",
+        "tool_name",
+        "tool_version"
+      ],
+      "title": "ToolInvocationRef",
+      "type": "object"
+    },
     "VerificationDecision": {
       "enum": [
         "pass",
         "fail",
+        "inconclusive",
         "human_review",
         "budget_exhausted"
       ],
       "title": "VerificationDecision",
+      "type": "string"
+    },
+    "VerificationFailureKind": {
+      "enum": [
+        "infrastructure",
+        "test",
+        "patch",
+        "budget",
+        "cancelled"
+      ],
+      "title": "VerificationFailureKind",
       "type": "string"
     },
     "VerificationId": {
@@ -270,6 +403,17 @@
         "decision": {
           "$ref": "#/$defs/VerificationDecision"
         },
+        "failure_kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VerificationFailureKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "flaky_tests": {
           "default": [],
           "items": {
@@ -288,11 +432,30 @@
         "result": {
           "$ref": "#/$defs/ArtifactRef"
         },
+        "sandbox_image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Sandbox Image Digest",
+          "type": "string"
+        },
+        "static_analysis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StaticAnalysisDelta"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "task_id": {
           "$ref": "#/$defs/TaskId"
         },
         "tenant_id": {
           "$ref": "#/$defs/TenantId"
+        },
+        "test_plan": {
+          "$ref": "#/$defs/ArtifactRef"
         },
         "test_transitions": {
           "default": [],
@@ -314,7 +477,9 @@
         "candidate_id",
         "base_sha",
         "baseline",
+        "test_plan",
         "result",
+        "sandbox_image_digest",
         "checks",
         "hard_gate_passed",
         "decision",

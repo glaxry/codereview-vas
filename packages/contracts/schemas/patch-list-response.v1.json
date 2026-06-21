@@ -159,6 +159,16 @@
         "generator": {
           "$ref": "#/$defs/ModelInvocationRef"
         },
+        "generator_version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+          "title": "Generator Version",
+          "type": "string"
+        },
+        "hypothesis": {
+          "minLength": 1,
+          "title": "Hypothesis",
+          "type": "string"
+        },
         "intent": {
           "minLength": 1,
           "title": "Intent",
@@ -182,6 +192,15 @@
           "$ref": "#/$defs/PatchCandidateStatus",
           "default": "proposed"
         },
+        "target_blobs": {
+          "items": {
+            "$ref": "#/$defs/TargetBlob"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Target Blobs",
+          "type": "array"
+        },
         "task_id": {
           "$ref": "#/$defs/TaskId"
         },
@@ -196,10 +215,13 @@
         "issue_id",
         "base_sha",
         "diff",
+        "target_blobs",
         "changed_files",
         "changed_lines",
         "intent",
-        "generator"
+        "hypothesis",
+        "generator",
+        "generator_version"
       ],
       "title": "PatchCandidate",
       "type": "object"
@@ -224,6 +246,28 @@
       ],
       "title": "Sensitivity",
       "type": "string"
+    },
+    "TargetBlob": {
+      "additionalProperties": false,
+      "properties": {
+        "blob_sha": {
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+          "title": "Blob Sha",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "blob_sha"
+      ],
+      "title": "TargetBlob",
+      "type": "object"
     },
     "TaskId": {
       "format": "uuid",

@@ -60,6 +60,20 @@
       "title": "ArtifactRef",
       "type": "object"
     },
+    "CheckKind": {
+      "enum": [
+        "patch_apply",
+        "syntax",
+        "build",
+        "static_analysis",
+        "existing_tests",
+        "regression_tests",
+        "coverage",
+        "diff_coverage"
+      ],
+      "title": "CheckKind",
+      "type": "string"
+    },
     "CheckStatus": {
       "enum": [
         "passed",
@@ -84,6 +98,48 @@
       "format": "uuid",
       "title": "TenantId",
       "type": "string"
+    },
+    "ToolInvocationId": {
+      "format": "uuid",
+      "title": "ToolInvocationId",
+      "type": "string"
+    },
+    "ToolInvocationRef": {
+      "additionalProperties": false,
+      "properties": {
+        "invocation_id": {
+          "$ref": "#/$defs/ToolInvocationId"
+        },
+        "tool_name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Tool Name",
+          "type": "string"
+        },
+        "tool_version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+          "title": "Tool Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "invocation_id",
+        "tool_name",
+        "tool_version"
+      ],
+      "title": "ToolInvocationRef",
+      "type": "object"
+    },
+    "VerificationFailureKind": {
+      "enum": [
+        "infrastructure",
+        "test",
+        "patch",
+        "budget",
+        "cancelled"
+      ],
+      "title": "VerificationFailureKind",
+      "type": "string"
     }
   },
   "$id": "https://schemas.codereview-mas.dev/contracts/check-result/1.0.0",
@@ -101,19 +157,33 @@
       "title": "Duration Ms",
       "type": "integer"
     },
-    "error_code": {
+    "exit_code": {
       "anyOf": [
         {
-          "maxLength": 256,
-          "minLength": 1,
-          "type": "string"
+          "maximum": 255,
+          "minimum": -1,
+          "type": "integer"
         },
         {
           "type": "null"
         }
       ],
       "default": null,
-      "title": "Error Code"
+      "title": "Exit Code"
+    },
+    "failure_kind": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/VerificationFailureKind"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "kind": {
+      "$ref": "#/$defs/CheckKind"
     },
     "output": {
       "anyOf": [
@@ -128,12 +198,17 @@
     },
     "status": {
       "$ref": "#/$defs/CheckStatus"
+    },
+    "tool": {
+      "$ref": "#/$defs/ToolInvocationRef"
     }
   },
   "required": [
     "check_id",
+    "kind",
     "status",
-    "duration_ms"
+    "duration_ms",
+    "tool"
   ],
   "title": "CheckResult",
   "type": "object"

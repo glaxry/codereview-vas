@@ -115,10 +115,21 @@
         "accepted_issue": {
           "$ref": "#/$defs/ArtifactRef"
         },
+        "allow_test_changes": {
+          "default": false,
+          "title": "Allow Test Changes",
+          "type": "boolean"
+        },
         "base_sha": {
           "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
           "title": "Base Sha",
           "type": "string"
+        },
+        "candidate_count": {
+          "maximum": 3,
+          "minimum": 2,
+          "title": "Candidate Count",
+          "type": "integer"
         },
         "command_type": {
           "const": "synthesize_patch",
@@ -129,6 +140,11 @@
         "context_pack": {
           "$ref": "#/$defs/ArtifactRef"
         },
+        "generator_version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+          "title": "Generator Version",
+          "type": "string"
+        },
         "input_artifact_refs": {
           "default": [],
           "items": {
@@ -137,12 +153,28 @@
           "maxItems": 128,
           "title": "Input Artifact Refs",
           "type": "array"
+        },
+        "max_changed_files": {
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Max Changed Files",
+          "type": "integer"
+        },
+        "max_changed_lines": {
+          "maximum": 120,
+          "minimum": 1,
+          "title": "Max Changed Lines",
+          "type": "integer"
         }
       },
       "required": [
         "accepted_issue",
         "context_pack",
-        "base_sha"
+        "base_sha",
+        "candidate_count",
+        "generator_version",
+        "max_changed_files",
+        "max_changed_lines"
       ],
       "title": "SynthesizePatchData",
       "type": "object"

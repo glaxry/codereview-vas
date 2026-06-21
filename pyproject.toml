@@ -12,6 +12,7 @@ dependencies = [
   "codereview-mas-model-gateway",
   "codereview-mas-persistence",
   "codereview-mas-workflow",
+  "codereview-mas-verification",
   "codereview-mas-api",
   "codereview-mas-worker",
   "fastapi>=0.116,<1",
@@ -42,6 +43,7 @@ members = [
   "packages/model_gateway",
   "packages/persistence",
   "packages/workflow",
+  "packages/verification",
   "apps/api",
   "apps/worker",
 ]
@@ -54,6 +56,7 @@ codereview-mas-events = { workspace = true }
 codereview-mas-model-gateway = { workspace = true }
 codereview-mas-persistence = { workspace = true }
 codereview-mas-workflow = { workspace = true }
+codereview-mas-verification = { workspace = true }
 codereview-mas-api = { workspace = true }
 codereview-mas-worker = { workspace = true }
 
@@ -73,7 +76,7 @@ python_version = "3.14"
 strict = true
 warn_unreachable = true
 show_error_codes = true
-exclude = ["packages/contracts/generated", "apps/api/generated"]
+exclude = ["packages/contracts/generated", "apps/api/generated", "tests/fixtures"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -81,6 +84,7 @@ pythonpath = ["."]
 addopts = "--strict-config --strict-markers --basetemp=.pytest-tmp"
 markers = [
   "postgres: requires a PostgreSQL 16 database",
+  "phase2: requires the pinned Phase 2 verifier image",
 ]
 
 [tool.coverage.run]
@@ -93,6 +97,7 @@ source = [
   "codereview_mas_model_gateway",
   "codereview_mas_persistence",
   "codereview_mas_workflow",
+  "codereview_mas_verification",
   "codereview_mas_api",
   "codereview_mas_worker",
 ]

@@ -1,0 +1,65 @@
+{
+  "$defs": {
+    "CandidateId": {
+      "format": "uuid",
+      "title": "CandidateId",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/candidate-score/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "candidate_id": {
+      "$ref": "#/$defs/CandidateId"
+    },
+    "hard_gate_passed": {
+      "title": "Hard Gate Passed",
+      "type": "boolean"
+    },
+    "rank": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rank"
+    },
+    "reasons": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Reasons",
+      "type": "array"
+    },
+    "score_micropoints": {
+      "anyOf": [
+        {
+          "maximum": 1000000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Score Micropoints"
+    }
+  },
+  "required": [
+    "candidate_id",
+    "hard_gate_passed",
+    "reasons"
+  ],
+  "title": "CandidateScore",
+  "type": "object"
+}

@@ -320,16 +320,24 @@ export interface components {
          * Format: uuid
          */
         CandidateId: string;
+        /**
+         * CheckKind
+         * @enum {string}
+         */
+        CheckKind: "patch_apply" | "syntax" | "build" | "static_analysis" | "existing_tests" | "regression_tests" | "coverage" | "diff_coverage";
         /** CheckResult */
         CheckResult: {
             /** Check Id */
             check_id: string;
             /** Duration Ms */
             duration_ms: number;
-            /** Error Code */
-            error_code?: string | null;
+            /** Exit Code */
+            exit_code?: number | null;
+            failure_kind?: components["schemas"]["VerificationFailureKind"] | null;
+            kind: components["schemas"]["CheckKind"];
             output?: components["schemas"]["ArtifactRef"] | null;
             status: components["schemas"]["CheckStatus"];
+            tool: components["schemas"]["ToolInvocationRef"];
         };
         /**
          * CheckStatus
@@ -349,6 +357,14 @@ export interface components {
         };
         /** CoverageDelta */
         CoverageDelta: {
+            /** Changed Branches */
+            changed_branches: number;
+            /** Changed Lines */
+            changed_lines: number;
+            /** Covered Changed Branches */
+            covered_changed_branches: number;
+            /** Covered Changed Lines */
+            covered_changed_lines: number;
             /** Diff Branch Coverage */
             diff_branch_coverage: number;
             /** Diff Line Coverage */
@@ -466,6 +482,10 @@ export interface components {
             changed_lines: number;
             diff: components["schemas"]["ArtifactRef"];
             generator: components["schemas"]["ModelInvocationRef"];
+            /** Generator Version */
+            generator_version: string;
+            /** Hypothesis */
+            hypothesis: string;
             /** Intent */
             intent: string;
             issue_id: components["schemas"]["IssueId"];
@@ -476,6 +496,8 @@ export interface components {
             risk_flags: string[];
             /** @default proposed */
             status: components["schemas"]["PatchCandidateStatus"];
+            /** Target Blobs */
+            target_blobs: components["schemas"]["TargetBlob"][];
             task_id: components["schemas"]["TaskId"];
             tenant_id: components["schemas"]["TenantId"];
         };
@@ -586,6 +608,24 @@ export interface components {
          * @enum {string}
          */
         Severity: "critical" | "high" | "medium" | "low" | "info";
+        /** StaticAnalysisDelta */
+        StaticAnalysisDelta: {
+            /** Baseline Findings */
+            baseline_findings: number;
+            /** Candidate Findings */
+            candidate_findings: number;
+            /** New Findings */
+            new_findings: number;
+            /** Resolved Findings */
+            resolved_findings: number;
+        };
+        /** TargetBlob */
+        TargetBlob: {
+            /** Blob Sha */
+            blob_sha: string;
+            /** Path */
+            path: string;
+        };
         /**
          * TaskId
          * Format: uuid
@@ -644,7 +684,12 @@ export interface components {
          * VerificationDecision
          * @enum {string}
          */
-        VerificationDecision: "pass" | "fail" | "human_review" | "budget_exhausted";
+        VerificationDecision: "pass" | "fail" | "inconclusive" | "human_review" | "budget_exhausted";
+        /**
+         * VerificationFailureKind
+         * @enum {string}
+         */
+        VerificationFailureKind: "infrastructure" | "test" | "patch" | "budget" | "cancelled";
         /**
          * VerificationId
          * Format: uuid
@@ -674,6 +719,7 @@ export interface components {
             completed_at: string;
             coverage?: components["schemas"]["CoverageDelta"] | null;
             decision: components["schemas"]["VerificationDecision"];
+            failure_kind?: components["schemas"]["VerificationFailureKind"] | null;
             /**
              * Flaky Tests
              * @default []
@@ -682,8 +728,12 @@ export interface components {
             /** Hard Gate Passed */
             hard_gate_passed: boolean;
             result: components["schemas"]["ArtifactRef"];
+            /** Sandbox Image Digest */
+            sandbox_image_digest: string;
+            static_analysis?: components["schemas"]["StaticAnalysisDelta"] | null;
             task_id: components["schemas"]["TaskId"];
             tenant_id: components["schemas"]["TenantId"];
+            test_plan: components["schemas"]["ArtifactRef"];
             /**
              * Test Transitions
              * @default []

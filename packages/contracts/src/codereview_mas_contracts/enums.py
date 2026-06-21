@@ -145,6 +145,25 @@ class CheckStatus(StrEnum):
     ERROR = "error"
 
 
+class CheckKind(StrEnum):
+    PATCH_APPLY = "patch_apply"
+    SYNTAX = "syntax"
+    BUILD = "build"
+    STATIC_ANALYSIS = "static_analysis"
+    EXISTING_TESTS = "existing_tests"
+    REGRESSION_TESTS = "regression_tests"
+    COVERAGE = "coverage"
+    DIFF_COVERAGE = "diff_coverage"
+
+
+class VerificationFailureKind(StrEnum):
+    INFRASTRUCTURE = "infrastructure"
+    TEST = "test"
+    PATCH = "patch"
+    BUDGET = "budget"
+    CANCELLED = "cancelled"
+
+
 class TestSemantic(StrEnum):
     FAIL_TO_PASS = "fail_to_pass"
     PASS_TO_PASS = "pass_to_pass"
@@ -154,6 +173,7 @@ class TestSemantic(StrEnum):
 class VerificationDecision(StrEnum):
     PASS = "pass"
     FAIL = "fail"
+    INCONCLUSIVE = "inconclusive"
     HUMAN_REVIEW = "human_review"
     BUDGET_EXHAUSTED = "budget_exhausted"
 

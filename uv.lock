@@ -12,6 +12,7 @@ members = [
     "codereview-mas-model-gateway",
     "codereview-mas-persistence",
     "codereview-mas-phase0",
+    "codereview-mas-verification",
     "codereview-mas-worker",
     "codereview-mas-workflow",
 ]
@@ -194,6 +195,7 @@ dependencies = [
     { name = "codereview-mas-events" },
     { name = "codereview-mas-model-gateway" },
     { name = "codereview-mas-persistence" },
+    { name = "codereview-mas-verification" },
     { name = "codereview-mas-worker" },
     { name = "codereview-mas-workflow" },
     { name = "fastapi" },
@@ -222,6 +224,7 @@ requires-dist = [
     { name = "codereview-mas-events", editable = "packages/events" },
     { name = "codereview-mas-model-gateway", editable = "packages/model_gateway" },
     { name = "codereview-mas-persistence", editable = "packages/persistence" },
+    { name = "codereview-mas-verification", editable = "packages/verification" },
     { name = "codereview-mas-worker", editable = "apps/worker" },
     { name = "codereview-mas-workflow", editable = "packages/workflow" },
     { name = "fastapi", specifier = ">=0.116,<1" },
@@ -238,6 +241,21 @@ dev = [
     { name = "ruff", specifier = ">=0.14,<1" },
     { name = "types-jsonschema", specifier = ">=4.25,<5" },
     { name = "types-pyyaml", specifier = ">=6.0,<7" },
+]
+
+[[package]]
+name = "codereview-mas-verification"
+version = "1.0.0"
+source = { editable = "packages/verification" }
+dependencies = [
+    { name = "codereview-mas-artifacts" },
+    { name = "codereview-mas-contracts" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "codereview-mas-artifacts", editable = "packages/artifacts" },
+    { name = "codereview-mas-contracts", editable = "packages/contracts" },
 ]
 
 [[package]]

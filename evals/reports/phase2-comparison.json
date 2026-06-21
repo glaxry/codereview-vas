@@ -1,0 +1,18 @@
+{
+  "category_counts": {
+    "insufficient_evidence": 1,
+    "non_applicable": 1,
+    "pre_existing_failure": 1,
+    "regression": 1,
+    "repairable": 1
+  },
+  "correct_outcomes": 5,
+  "mean_latency_ms": 2467.0,
+  "outcome_accuracy": 1.0,
+  "policy_version": "phase2-policy-1",
+  "sample_count": 5,
+  "suite_id": "phase2-patch-smoke",
+  "suite_version": "1.0.0",
+  "total_model_cost_microusd": 0,
+  "verifier_image_digest": "sha256:7644158b2b91e5f731bef01bb0535aef135bdc77b337f11e23c79f336324bf02"
+}

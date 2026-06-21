@@ -15,6 +15,7 @@ from .models import (
     Prediction,
     load_suite_manifest,
 )
+from .phase2 import build_phase2_report
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,9 +52,28 @@ def _json_text(report: EvalBaselineReport) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--suite", default="smoke", choices=("smoke", "phase1-smoke"))
+    parser.add_argument(
+        "--suite", default="smoke", choices=("smoke", "phase1-smoke", "phase2-smoke")
+    )
     parser.add_argument("--update-baseline", action="store_true")
     args = parser.parse_args()
+    if args.suite == "phase2-smoke":
+        phase2_manifest, phase2_report = build_phase2_report(
+            ROOT, ROOT / "evals" / "manifests" / "phase2-smoke.yaml"
+        )
+        baseline_path = ROOT / phase2_manifest.baseline_report
+        rendered = (
+            json.dumps(phase2_report.model_dump(mode="json"), indent=2, sort_keys=True) + "\n"
+        )
+        if args.update_baseline:
+            baseline_path.parent.mkdir(parents=True, exist_ok=True)
+            baseline_path.write_text(rendered, encoding="utf-8", newline="\n")
+            return 0
+        if not baseline_path.is_file() or baseline_path.read_text(encoding="utf-8") != rendered:
+            print("Phase 2 evaluation comparison drift")
+            return 1
+        print(rendered, end="")
+        return 0
     manifest_name = "phase0-smoke.yaml" if args.suite == "smoke" else "phase1-smoke.yaml"
     manifest = load_suite_manifest(ROOT / "evals" / "manifests" / manifest_name)
     report = build_report(manifest)

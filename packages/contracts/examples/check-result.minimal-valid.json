@@ -1,7 +1,9 @@
 {
   "check_id": "syntax",
   "duration_ms": 20,
-  "error_code": null,
+  "exit_code": 0,
+  "failure_kind": null,
+  "kind": "syntax",
   "output": {
     "artifact_id": "00000000-0000-4000-8000-000000000004",
     "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -11,5 +13,10 @@
     "size_bytes": 128,
     "tenant_id": "00000000-0000-4000-8000-000000000001"
   },
-  "status": "passed"
+  "status": "passed",
+  "tool": {
+    "invocation_id": "00000000-0000-4000-8000-000000000008",
+    "tool_name": "fixture-analyzer",
+    "tool_version": "1.0.0"
+  }
 }

@@ -141,6 +141,43 @@ If a canonical command does not exist yet, create it only when the current task 
 
 Tests must not require public network access unless explicitly marked and isolated.
 
+## Verified local environment baseline
+
+The local development and acceptance environment was verified on 2026-06-21:
+
+- Windows host development uses Python 3.14.4 and the checked-in uv lockfile.
+- Docker Desktop 29.4.1 is the only supported local container runtime. WSL is
+  not required and must not be used by repository scripts or Gate commands.
+- Verify the daemon with `docker version` and `docker info` before invoking a
+  phase Gate. Docker Desktop not advertising daemon-level rootless mode is
+  expected and is not a local Gate failure.
+- Untrusted execution containers must still run as UID/GID 65532 with no
+  network, a read-only root filesystem, all capabilities dropped,
+  no-new-privileges, bounded CPU/memory/PIDs/time and no host credentials.
+- PostgreSQL 16 is provided by `deploy/docker/compose.phase0.yml` unless an
+  explicitly compatible disposable test database is configured.
+- Generated sandbox evidence is written below `.artifacts/sandbox/` and is
+  intentionally ignored by Git. Local Cosign validation uses an ephemeral key;
+  no private key may be retained or committed.
+
+Canonical local checks are:
+
+```powershell
+docker version
+docker info
+docker compose -f deploy/docker/compose.phase0.yml up -d --wait postgres
+uv run python -m tools.check_sandbox_baseline --runtime
+uv run python -m tools.check_phase2_sandbox
+uv run python -m tools.phase1_gate
+uv run python -m tools.phase2_gate
+```
+
+Do not pass `--require-rootless-engine` in the local Docker Desktop workflow.
+Phase 1 and Phase 2 acceptance records are under
+`docs/engineering/00-roadmap/`. Production release still requires a managed CI
+signing identity and the documented gVisor boundary; Docker Desktop acceptance
+does not replace the production isolation policy.
+
 ## Change discipline
 
 - Preserve user changes and unrelated worktree modifications.

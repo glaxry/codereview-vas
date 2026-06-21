@@ -2,7 +2,25 @@
 
 export type CheckId = string;
 export type DurationMs = number;
-export type ErrorCode = string | null;
+export type ExitCode = number | null;
+/**
+ * This interface was referenced by `CheckResult`'s JSON-Schema
+ * via the `definition` "VerificationFailureKind".
+ */
+export type VerificationFailureKind = "infrastructure" | "test" | "patch" | "budget" | "cancelled";
+/**
+ * This interface was referenced by `CheckResult`'s JSON-Schema
+ * via the `definition` "CheckKind".
+ */
+export type CheckKind =
+  | "patch_apply"
+  | "syntax"
+  | "build"
+  | "static_analysis"
+  | "existing_tests"
+  | "regression_tests"
+  | "coverage"
+  | "diff_coverage";
 /**
  * This interface was referenced by `CheckResult`'s JSON-Schema
  * via the `definition` "ArtifactId".
@@ -31,13 +49,23 @@ export type TenantId = string;
  * via the `definition` "CheckStatus".
  */
 export type CheckStatus = "passed" | "failed" | "skipped" | "error";
+/**
+ * This interface was referenced by `CheckResult`'s JSON-Schema
+ * via the `definition` "ToolInvocationId".
+ */
+export type ToolInvocationId = string;
+export type ToolName = string;
+export type ToolVersion = string;
 
 export interface CheckResult {
   check_id: CheckId;
   duration_ms: DurationMs;
-  error_code?: ErrorCode;
+  exit_code?: ExitCode;
+  failure_kind?: VerificationFailureKind | null;
+  kind: CheckKind;
   output?: ArtifactRef | null;
   status: CheckStatus;
+  tool: ToolInvocationRef;
 }
 /**
  * This interface was referenced by `CheckResult`'s JSON-Schema
@@ -51,4 +79,13 @@ export interface ArtifactRef {
   sensitivity: Sensitivity;
   size_bytes: SizeBytes;
   tenant_id: TenantId;
+}
+/**
+ * This interface was referenced by `CheckResult`'s JSON-Schema
+ * via the `definition` "ToolInvocationRef".
+ */
+export interface ToolInvocationRef {
+  invocation_id: ToolInvocationId;
+  tool_name: ToolName;
+  tool_version: ToolVersion;
 }

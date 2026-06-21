@@ -11,7 +11,6 @@ export type TimeoutSeconds = number;
  */
 export type CommandId = string;
 export type BaseSha = string;
-export type CommandType = "verify_patch";
 /**
  * This interface was referenced by `VerifyPatchCommand`'s JSON-Schema
  * via the `definition` "ArtifactId".
@@ -35,10 +34,12 @@ export type SizeBytes = number;
  * via the `definition` "TenantId".
  */
 export type TenantId = string;
+export type CommandType = "verify_patch";
 /**
  * @maxItems 128
  */
 export type InputArtifactRefs = ArtifactRef[];
+export type SandboxImageDigest = string;
 export type SandboxProfile = string;
 export type Deadline = string;
 export type IdempotencyKey = string;
@@ -81,10 +82,13 @@ export interface Budget {
  */
 export interface VerifyPatchData {
   base_sha: BaseSha;
+  baseline: ArtifactRef;
   command_type?: CommandType;
   input_artifact_refs?: InputArtifactRefs;
   patch_candidate: ArtifactRef;
+  sandbox_image_digest: SandboxImageDigest;
   sandbox_profile: SandboxProfile;
+  test_plan: ArtifactRef;
 }
 /**
  * This interface was referenced by `VerifyPatchCommand`'s JSON-Schema

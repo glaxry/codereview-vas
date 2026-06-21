@@ -40,7 +40,7 @@ def main() -> int:
     _run("unit tests", (pytest, "tests/unit", "-q"))
     _run("contract tests", (pytest, "tests/contract", "-q"))
     _run("migration recovery", (python, "-m", "tools.migration_smoke"))
-    _run("integration tests", (pytest, "tests/integration", "-q"))
+    _run("integration tests", (pytest, "tests/integration", "-q", "-m", "not phase2"))
     _run("end-to-end tests", (pytest, "tests/e2e", "-q"))
     _run("replay tests", (pytest, "tests/replay", "-q"))
     _run("security tests", (pytest, "tests/security", "-q"))

@@ -22,3 +22,14 @@ prompts:
       - review-fast-fixture
     eval_suite: evals/manifests/phase1-smoke.yaml
     status: active
+  - prompt_id: patch.synthesis.python
+    version: 1.0.0
+    owner: patch-synthesis-worker
+    input_schema: packages/contracts/schemas/synthesize-patch-command.v1.json
+    output_schema: packages/contracts/schemas/patch-candidate-batch.v1.json
+    template: prompts/templates/patch-synthesis-python-v1.txt
+    template_hash: sha256:634799c03ab39c60ffdbf9a79edf40a1164ecd546010f8c35ccdba87b9520ddd
+    compatible_model_profiles:
+      - fixture-no-model
+    eval_suite: evals/manifests/phase2-smoke.yaml
+    status: active

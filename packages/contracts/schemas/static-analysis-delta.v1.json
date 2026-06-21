@@ -1,0 +1,35 @@
+{
+  "$id": "https://schemas.codereview-mas.dev/contracts/static-analysis-delta/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "baseline_findings": {
+      "minimum": 0,
+      "title": "Baseline Findings",
+      "type": "integer"
+    },
+    "candidate_findings": {
+      "minimum": 0,
+      "title": "Candidate Findings",
+      "type": "integer"
+    },
+    "new_findings": {
+      "minimum": 0,
+      "title": "New Findings",
+      "type": "integer"
+    },
+    "resolved_findings": {
+      "minimum": 0,
+      "title": "Resolved Findings",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "baseline_findings",
+    "candidate_findings",
+    "new_findings",
+    "resolved_findings"
+  ],
+  "title": "StaticAnalysisDelta",
+  "type": "object"
+}

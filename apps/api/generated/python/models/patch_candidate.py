@@ -17,6 +17,7 @@ from uuid import UUID
 if TYPE_CHECKING:
     from ..models.artifact_ref import ArtifactRef
     from ..models.model_invocation_ref import ModelInvocationRef
+    from ..models.target_blob import TargetBlob
 
 
 T = TypeVar("T", bound="PatchCandidate")
@@ -30,8 +31,11 @@ class PatchCandidate:
     changed_lines: int
     diff: ArtifactRef
     generator: ModelInvocationRef
+    generator_version: str
+    hypothesis: str
     intent: str
     issue_id: UUID
+    target_blobs: list[TargetBlob]
     task_id: UUID
     tenant_id: UUID
     assumptions: list[str] | Unset = UNSET
@@ -41,6 +45,7 @@ class PatchCandidate:
     def to_dict(self) -> dict[str, Any]:
         from ..models.artifact_ref import ArtifactRef
         from ..models.model_invocation_ref import ModelInvocationRef
+        from ..models.target_blob import TargetBlob
 
         base_sha = self.base_sha
 
@@ -54,9 +59,18 @@ class PatchCandidate:
 
         generator = self.generator.to_dict()
 
+        generator_version = self.generator_version
+
+        hypothesis = self.hypothesis
+
         intent = self.intent
 
         issue_id = str(self.issue_id)
+
+        target_blobs = []
+        for target_blobs_item_data in self.target_blobs:
+            target_blobs_item = target_blobs_item_data.to_dict()
+            target_blobs.append(target_blobs_item)
 
         task_id = str(self.task_id)
 
@@ -84,8 +98,11 @@ class PatchCandidate:
                 "changed_lines": changed_lines,
                 "diff": diff,
                 "generator": generator,
+                "generator_version": generator_version,
+                "hypothesis": hypothesis,
                 "intent": intent,
                 "issue_id": issue_id,
+                "target_blobs": target_blobs,
                 "task_id": task_id,
                 "tenant_id": tenant_id,
             }
@@ -103,6 +120,7 @@ class PatchCandidate:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.artifact_ref import ArtifactRef
         from ..models.model_invocation_ref import ModelInvocationRef
+        from ..models.target_blob import TargetBlob
 
         d = dict(src_dict)
         base_sha = d.pop("base_sha")
@@ -117,9 +135,20 @@ class PatchCandidate:
 
         generator = ModelInvocationRef.from_dict(d.pop("generator"))
 
+        generator_version = d.pop("generator_version")
+
+        hypothesis = d.pop("hypothesis")
+
         intent = d.pop("intent")
 
         issue_id = UUID(d.pop("issue_id"))
+
+        target_blobs = []
+        _target_blobs = d.pop("target_blobs")
+        for target_blobs_item_data in _target_blobs:
+            target_blobs_item = TargetBlob.from_dict(target_blobs_item_data)
+
+            target_blobs.append(target_blobs_item)
 
         task_id = UUID(d.pop("task_id"))
 
@@ -143,8 +172,11 @@ class PatchCandidate:
             changed_lines=changed_lines,
             diff=diff,
             generator=generator,
+            generator_version=generator_version,
+            hypothesis=hypothesis,
             intent=intent,
             issue_id=issue_id,
+            target_blobs=target_blobs,
             task_id=task_id,
             tenant_id=tenant_id,
             assumptions=assumptions,

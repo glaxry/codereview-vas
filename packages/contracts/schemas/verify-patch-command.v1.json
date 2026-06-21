@@ -155,6 +155,9 @@
           "title": "Base Sha",
           "type": "string"
         },
+        "baseline": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
         "command_type": {
           "const": "verify_patch",
           "default": "verify_patch",
@@ -173,17 +176,28 @@
         "patch_candidate": {
           "$ref": "#/$defs/ArtifactRef"
         },
+        "sandbox_image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Sandbox Image Digest",
+          "type": "string"
+        },
         "sandbox_profile": {
           "maxLength": 256,
           "minLength": 1,
           "title": "Sandbox Profile",
           "type": "string"
+        },
+        "test_plan": {
+          "$ref": "#/$defs/ArtifactRef"
         }
       },
       "required": [
         "patch_candidate",
         "base_sha",
-        "sandbox_profile"
+        "test_plan",
+        "baseline",
+        "sandbox_profile",
+        "sandbox_image_digest"
       ],
       "title": "VerifyPatchData",
       "type": "object"

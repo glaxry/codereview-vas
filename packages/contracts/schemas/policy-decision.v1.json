@@ -1,5 +1,66 @@
 {
   "$defs": {
+    "CandidateId": {
+      "format": "uuid",
+      "title": "CandidateId",
+      "type": "string"
+    },
+    "CandidateScore": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "$ref": "#/$defs/CandidateId"
+        },
+        "hard_gate_passed": {
+          "title": "Hard Gate Passed",
+          "type": "boolean"
+        },
+        "rank": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rank"
+        },
+        "reasons": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Reasons",
+          "type": "array"
+        },
+        "score_micropoints": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score Micropoints"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "hard_gate_passed",
+        "reasons"
+      ],
+      "title": "CandidateScore",
+      "type": "object"
+    },
     "PolicyDecisionId": {
       "format": "uuid",
       "title": "PolicyDecisionId",
@@ -39,6 +100,15 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "candidate_scores": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CandidateScore"
+      },
+      "maxItems": 64,
+      "title": "Candidate Scores",
+      "type": "array"
+    },
     "decision": {
       "$ref": "#/$defs/PolicyDecisionKind"
     },
@@ -63,6 +133,17 @@
     },
     "repository_id": {
       "$ref": "#/$defs/RepositoryId"
+    },
+    "selected_candidate_id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CandidateId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "task_id": {
       "$ref": "#/$defs/TaskId"

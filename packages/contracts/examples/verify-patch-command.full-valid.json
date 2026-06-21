@@ -9,6 +9,15 @@
   "command_id": "00000000-0000-4000-8000-00000000004c",
   "data": {
     "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "baseline": {
+      "artifact_id": "00000000-0000-4000-8000-000000000004",
+      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "tool_output",
+      "media_type": "application/json",
+      "sensitivity": "internal",
+      "size_bytes": 128,
+      "tenant_id": "00000000-0000-4000-8000-000000000001"
+    },
     "command_type": "verify_patch",
     "input_artifact_refs": [
       {
@@ -30,7 +39,17 @@
       "size_bytes": 256,
       "tenant_id": "00000000-0000-4000-8000-000000000001"
     },
-    "sandbox_profile": "phase1-deny-execution"
+    "sandbox_image_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sandbox_profile": "phase1-deny-execution",
+    "test_plan": {
+      "artifact_id": "00000000-0000-4000-8000-000000000004",
+      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "tool_output",
+      "media_type": "application/json",
+      "sensitivity": "internal",
+      "size_bytes": 128,
+      "tenant_id": "00000000-0000-4000-8000-000000000001"
+    }
   },
   "deadline": "2026-06-20T08:05:00Z",
   "idempotency_key": "phase1:verification-contract-only:fixture",

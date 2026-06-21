@@ -1,11 +1,12 @@
 from typing import Literal
 
-VerificationDecision = Literal["budget_exhausted", "fail", "human_review", "pass"]
+VerificationDecision = Literal["budget_exhausted", "fail", "human_review", "inconclusive", "pass"]
 
 VERIFICATION_DECISION_VALUES: set[VerificationDecision] = {
     "budget_exhausted",
     "fail",
     "human_review",
+    "inconclusive",
     "pass",
 }
 

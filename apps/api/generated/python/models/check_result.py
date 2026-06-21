@@ -8,13 +8,18 @@ from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
 
+from ..models.check_kind import check_check_kind
+from ..models.check_kind import CheckKind
 from ..models.check_status import check_check_status
 from ..models.check_status import CheckStatus
+from ..models.verification_failure_kind import check_verification_failure_kind
+from ..models.verification_failure_kind import VerificationFailureKind
 from ..types import UNSET, Unset
 from typing import cast
 
 if TYPE_CHECKING:
     from ..models.artifact_ref import ArtifactRef
+    from ..models.tool_invocation_ref import ToolInvocationRef
 
 
 T = TypeVar("T", bound="CheckResult")
@@ -24,24 +29,40 @@ T = TypeVar("T", bound="CheckResult")
 class CheckResult:
     check_id: str
     duration_ms: int
+    kind: CheckKind
     status: CheckStatus
-    error_code: None | str | Unset = UNSET
+    tool: ToolInvocationRef
+    exit_code: int | None | Unset = UNSET
+    failure_kind: None | Unset | VerificationFailureKind = UNSET
     output: ArtifactRef | None | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.artifact_ref import ArtifactRef
+        from ..models.tool_invocation_ref import ToolInvocationRef
 
         check_id = self.check_id
 
         duration_ms = self.duration_ms
 
+        kind: str = self.kind
+
         status: str = self.status
 
-        error_code: None | str | Unset
-        if isinstance(self.error_code, Unset):
-            error_code = UNSET
+        tool = self.tool.to_dict()
+
+        exit_code: int | None | Unset
+        if isinstance(self.exit_code, Unset):
+            exit_code = UNSET
         else:
-            error_code = self.error_code
+            exit_code = self.exit_code
+
+        failure_kind: None | str | Unset
+        if isinstance(self.failure_kind, Unset):
+            failure_kind = UNSET
+        elif isinstance(self.failure_kind, str):
+            failure_kind = self.failure_kind
+        else:
+            failure_kind = self.failure_kind
 
         output: dict[str, Any] | None | Unset
         if isinstance(self.output, Unset):
@@ -57,11 +78,15 @@ class CheckResult:
             {
                 "check_id": check_id,
                 "duration_ms": duration_ms,
+                "kind": kind,
                 "status": status,
+                "tool": tool,
             }
         )
-        if error_code is not UNSET:
-            field_dict["error_code"] = error_code
+        if exit_code is not UNSET:
+            field_dict["exit_code"] = exit_code
+        if failure_kind is not UNSET:
+            field_dict["failure_kind"] = failure_kind
         if output is not UNSET:
             field_dict["output"] = output
 
@@ -70,22 +95,44 @@ class CheckResult:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.artifact_ref import ArtifactRef
+        from ..models.tool_invocation_ref import ToolInvocationRef
 
         d = dict(src_dict)
         check_id = d.pop("check_id")
 
         duration_ms = d.pop("duration_ms")
 
+        kind = check_check_kind(d.pop("kind"))
+
         status = check_check_status(d.pop("status"))
 
-        def _parse_error_code(data: object) -> None | str | Unset:
+        tool = ToolInvocationRef.from_dict(d.pop("tool"))
+
+        def _parse_exit_code(data: object) -> int | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(None | str | Unset, data)
+            return cast(int | None | Unset, data)
 
-        error_code = _parse_error_code(d.pop("error_code", UNSET))
+        exit_code = _parse_exit_code(d.pop("exit_code", UNSET))
+
+        def _parse_failure_kind(data: object) -> None | Unset | VerificationFailureKind:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                failure_kind_type_0 = check_verification_failure_kind(data)
+
+                return failure_kind_type_0
+            except TypeError, ValueError, AttributeError, KeyError:
+                pass
+            return cast(None | Unset | VerificationFailureKind, data)
+
+        failure_kind = _parse_failure_kind(d.pop("failure_kind", UNSET))
 
         def _parse_output(data: object) -> ArtifactRef | None | Unset:
             if data is None:
@@ -107,8 +154,11 @@ class CheckResult:
         check_result = cls(
             check_id=check_id,
             duration_ms=duration_ms,
+            kind=kind,
             status=status,
-            error_code=error_code,
+            tool=tool,
+            exit_code=exit_code,
+            failure_kind=failure_kind,
             output=output,
         )
 

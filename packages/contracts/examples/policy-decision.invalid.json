@@ -1,4 +1,15 @@
 {
+  "candidate_scores": [
+    {
+      "candidate_id": "00000000-0000-4000-8000-00000000000a",
+      "hard_gate_passed": true,
+      "rank": 1,
+      "reasons": [
+        "All hard gates passed with high diff coverage."
+      ],
+      "score_micropoints": 950000
+    }
+  ],
   "decision": "allow",
   "decision_id": "00000000-0000-4000-8000-00000000000c",
   "policy_version": "phase0-policy-1",
@@ -6,6 +17,7 @@
     "All deterministic checks passed."
   ],
   "repository_id": "00000000-0000-4000-8000-00000000000d",
+  "selected_candidate_id": "00000000-0000-4000-8000-00000000000a",
   "task_id": "00000000-0000-4000-8000-000000000002",
   "tenant_id": "00000000-0000-4000-8000-000000000001",
   "unexpected_phase0_field": true,

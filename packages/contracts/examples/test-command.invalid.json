@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "tests/unit",
+    "-q"
+  ],
+  "command_id": "existing-tests",
+  "kind": "existing_tests",
+  "semantic": "pass_to_pass",
+  "timeout_seconds": 300,
+  "unexpected_phase0_field": true,
+  "working_directory": "."
+}

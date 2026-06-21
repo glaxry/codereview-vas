@@ -36,13 +36,42 @@ export type CandidateId = string;
 export type Checks = [CheckResult, ...CheckResult[]];
 export type CheckId = string;
 export type DurationMs = number;
-export type ErrorCode = string | null;
+export type ExitCode = number | null;
+/**
+ * This interface was referenced by `VerificationListResponse`'s JSON-Schema
+ * via the `definition` "VerificationFailureKind".
+ */
+export type VerificationFailureKind = "infrastructure" | "test" | "patch" | "budget" | "cancelled";
+/**
+ * This interface was referenced by `VerificationListResponse`'s JSON-Schema
+ * via the `definition` "CheckKind".
+ */
+export type CheckKind =
+  | "patch_apply"
+  | "syntax"
+  | "build"
+  | "static_analysis"
+  | "existing_tests"
+  | "regression_tests"
+  | "coverage"
+  | "diff_coverage";
 /**
  * This interface was referenced by `VerificationListResponse`'s JSON-Schema
  * via the `definition` "CheckStatus".
  */
 export type CheckStatus = "passed" | "failed" | "skipped" | "error";
+/**
+ * This interface was referenced by `VerificationListResponse`'s JSON-Schema
+ * via the `definition` "ToolInvocationId".
+ */
+export type ToolInvocationId = string;
+export type ToolName = string;
+export type ToolVersion = string;
 export type CompletedAt = string;
+export type ChangedBranches = number;
+export type ChangedLines = number;
+export type CoveredChangedBranches = number;
+export type CoveredChangedLines = number;
 export type DiffBranchCoverage = number;
 export type DiffLineCoverage = number;
 export type TotalCoverageDelta = number;
@@ -50,12 +79,17 @@ export type TotalCoverageDelta = number;
  * This interface was referenced by `VerificationListResponse`'s JSON-Schema
  * via the `definition` "VerificationDecision".
  */
-export type VerificationDecision = "pass" | "fail" | "human_review" | "budget_exhausted";
+export type VerificationDecision = "pass" | "fail" | "inconclusive" | "human_review" | "budget_exhausted";
 /**
  * @maxItems 256
  */
 export type FlakyTests = string[];
 export type HardGatePassed = boolean;
+export type SandboxImageDigest = string;
+export type BaselineFindings = number;
+export type CandidateFindings = number;
+export type NewFindings = number;
+export type ResolvedFindings = number;
 /**
  * This interface was referenced by `VerificationListResponse`'s JSON-Schema
  * via the `definition` "TaskId".
@@ -97,11 +131,15 @@ export interface VerificationResult {
   completed_at: CompletedAt;
   coverage?: CoverageDelta | null;
   decision: VerificationDecision;
+  failure_kind?: VerificationFailureKind | null;
   flaky_tests?: FlakyTests;
   hard_gate_passed: HardGatePassed;
   result: ArtifactRef;
+  sandbox_image_digest: SandboxImageDigest;
+  static_analysis?: StaticAnalysisDelta | null;
   task_id: TaskId;
   tenant_id: TenantId;
+  test_plan: ArtifactRef;
   test_transitions?: TestTransitions;
   verification_id: VerificationId;
 }
@@ -125,18 +163,44 @@ export interface ArtifactRef {
 export interface CheckResult {
   check_id: CheckId;
   duration_ms: DurationMs;
-  error_code?: ErrorCode;
+  exit_code?: ExitCode;
+  failure_kind?: VerificationFailureKind | null;
+  kind: CheckKind;
   output?: ArtifactRef | null;
   status: CheckStatus;
+  tool: ToolInvocationRef;
+}
+/**
+ * This interface was referenced by `VerificationListResponse`'s JSON-Schema
+ * via the `definition` "ToolInvocationRef".
+ */
+export interface ToolInvocationRef {
+  invocation_id: ToolInvocationId;
+  tool_name: ToolName;
+  tool_version: ToolVersion;
 }
 /**
  * This interface was referenced by `VerificationListResponse`'s JSON-Schema
  * via the `definition` "CoverageDelta".
  */
 export interface CoverageDelta {
+  changed_branches: ChangedBranches;
+  changed_lines: ChangedLines;
+  covered_changed_branches: CoveredChangedBranches;
+  covered_changed_lines: CoveredChangedLines;
   diff_branch_coverage: DiffBranchCoverage;
   diff_line_coverage: DiffLineCoverage;
   total_coverage_delta: TotalCoverageDelta;
+}
+/**
+ * This interface was referenced by `VerificationListResponse`'s JSON-Schema
+ * via the `definition` "StaticAnalysisDelta".
+ */
+export interface StaticAnalysisDelta {
+  baseline_findings: BaselineFindings;
+  candidate_findings: CandidateFindings;
+  new_findings: NewFindings;
+  resolved_findings: ResolvedFindings;
 }
 /**
  * This interface was referenced by `VerificationListResponse`'s JSON-Schema

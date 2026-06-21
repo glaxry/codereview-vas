@@ -46,8 +46,15 @@ class WorkerExecutionPolicy(StrictModel):
     def validate_permissions(self) -> WorkerExecutionPolicy:
         if self.network_access is NetworkAccess.DENY and self.allowed_network_hosts:
             raise ValueError("deny-network workers cannot have allowed hosts")
-        if self.execute_repository_code:
-            raise ValueError("Phase 1 Workers may not execute repository code")
+        if self.execute_repository_code and self.worker is not WorkerKind.VERIFICATION:
+            raise ValueError("only the Verification Worker may execute repository code")
+        if self.worker is WorkerKind.VERIFICATION and self.execute_repository_code:
+            if not self.workspace_write or self.model_access:
+                raise ValueError(
+                    "Verification execution requires workspace write and no model access"
+                )
+            if self.network_access is not NetworkAccess.DENY:
+                raise ValueError("Verification execution must deny network access")
         return self
 
 
@@ -95,13 +102,21 @@ class SynthesizePatchData(WorkerInput):
     accepted_issue: ArtifactRef
     context_pack: ArtifactRef
     base_sha: GitSha
+    candidate_count: int = Field(ge=2, le=3)
+    generator_version: SemVer
+    max_changed_files: int = Field(ge=1, le=3)
+    max_changed_lines: int = Field(ge=1, le=120)
+    allow_test_changes: bool = False
 
 
 class VerifyPatchData(WorkerInput):
     command_type: Literal[CommandType.VERIFY_PATCH] = CommandType.VERIFY_PATCH
     patch_candidate: ArtifactRef
     base_sha: GitSha
+    test_plan: ArtifactRef
+    baseline: ArtifactRef
     sandbox_profile: ShortText
+    sandbox_image_digest: Annotated[str, Field(pattern=r"^sha256:[0-9a-f]{64}$")]
 
 
 class AnalyzeChangesCommand(CommandEnvelope[AnalyzeChangesData]):

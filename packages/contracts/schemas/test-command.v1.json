@@ -1,0 +1,84 @@
+{
+  "$defs": {
+    "CheckKind": {
+      "enum": [
+        "patch_apply",
+        "syntax",
+        "build",
+        "static_analysis",
+        "existing_tests",
+        "regression_tests",
+        "coverage",
+        "diff_coverage"
+      ],
+      "title": "CheckKind",
+      "type": "string"
+    },
+    "TestSemantic": {
+      "enum": [
+        "fail_to_pass",
+        "pass_to_pass",
+        "new_behavior"
+      ],
+      "title": "TestSemantic",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/test-command/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "argv": {
+      "items": {
+        "maxLength": 256,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Argv",
+      "type": "array"
+    },
+    "command_id": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Command Id",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/CheckKind"
+    },
+    "semantic": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TestSemantic"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "timeout_seconds": {
+      "exclusiveMinimum": 0,
+      "maximum": 3600,
+      "title": "Timeout Seconds",
+      "type": "integer"
+    },
+    "working_directory": {
+      "default": ".",
+      "maxLength": 4096,
+      "minLength": 1,
+      "title": "Working Directory",
+      "type": "string"
+    }
+  },
+  "required": [
+    "command_id",
+    "kind",
+    "argv",
+    "timeout_seconds"
+  ],
+  "title": "TestCommand",
+  "type": "object"
+}

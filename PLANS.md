@@ -821,3 +821,193 @@ boundary. The canonical Gate and the separate Linux rootless D05 supply-chain
 Gate are green; no Patch functionality was implemented. **Phase 1: PASS.**
 Phase 2 entry is now permitted, but Phase 2 has not been started and requires
 its own scoped plan before repository-code execution or Patch behavior is added.
+
+## Phase 2 — isolated Patch candidate verification
+
+### Goal and boundary
+
+For each accepted Python Issue, produce two or three constrained minimal Patch
+candidates, verify them independently from the same immutable base commit, and
+recommend only a candidate that passes deterministic hard gates. Tool facts are
+authoritative: model output may propose a diff or test intent but may not write a
+`VerificationResult` or override a `PolicyDecision`.
+
+Phase 2 does not commit, push, open a pull request, merge, support another
+language, expose host credentials or public network access, or enter Phase 3.
+The control-plane API remains unable to execute repository code. The execution
+boundary and accepted contract changes are recorded by ADR-0004.
+
+### Dependency direction and ownership
+
+- `packages/contracts` owns versioned Patch, test-plan, check, verification and
+  policy wire contracts; no package may redefine their states as free strings.
+- `packages/workflow` owns constrained proposal validation, idempotency and
+  deterministic policy/ranking; it does not execute repository commands.
+- `packages/verification` owns Git worktree lifecycle, Python command planning,
+  sandbox execution, JUnit/coverage normalization and evidence construction.
+- `apps/worker` adapts Patch Synthesis and Verification commands to those
+  packages and preserves Artifact-before-event, lease, cancellation and late
+  result rules. `apps/api` remains a control plane and must not import the
+  verification implementation.
+- Artifact bodies contain diffs and tool output. Events and persistence retain
+  only tenant-scoped `ArtifactRef` values.
+
+### Implementation and verification steps
+
+1. [x] Freeze the Phase 2 contracts and security boundary.
+   - Add typed target blob records, bounded Patch constraints, typed test
+     commands, normalized check/failure categories, explicit `INCONCLUSIVE`,
+     baseline provenance, diff line/branch coverage and deterministic ranking.
+   - Add Patch/Test/Verification Worker permissions, retry/idempotency,
+     heartbeat, cancellation and late-result rules without weakening D05.
+   - Regenerate JSON Schema, Golden JSON and generated clients; record the
+     decision in `docs/decisions/0004-phase2-patch-verification-boundary.md`.
+   - Verify: `uv run pytest tests/contract/phase2 -q`,
+     `uv run python -m tools.generate_contracts --check`, and client drift
+     checks.
+2. [x] Establish an immutable baseline and Python LanguageAdapter.
+   - Add a pinned, offline runtime command plan for syntax/build, existing
+     tests, static analysis and branch coverage, with bounded output and JUnit
+     normalization.
+   - Run the unmodified base commit once before candidate validation and retain
+     command/tool/image/base-SHA evidence. Existing baseline failures remain
+     baseline facts and cannot be attributed to a Patch.
+   - Verify: `uv run pytest tests/unit/verification/test_python_adapter.py
+     tests/integration/verification/test_baseline.py -q`.
+3. [x] Isolate and synthesize Patch candidates.
+   - Validate 2–3 proposals per accepted Issue against base SHA, target blob
+     hashes, changed-file/line budgets and test-file policy before Artifact
+     publication.
+   - Allocate a separate detached Git worktree and task-scoped execution/cache
+     directory for baseline and every candidate; always clean registered
+     worktrees on success, failure, timeout or cancellation.
+   - Verify: `uv run pytest tests/unit/workflow/test_patch_synthesis.py
+     tests/integration/verification/test_worktree_isolation.py -q`.
+4. [x] Execute and normalize candidate checks.
+   - Apply the diff only after blob and `git apply --check` validation, then run
+     syntax/build, existing tests, generated regression tests, fail-to-pass,
+     pass-to-pass, changed-line/changed-branch coverage and static-result delta.
+   - Classify infrastructure, test, Patch-domain, budget and cancellation
+     failures explicitly. Missing evidence or tool failure is `INCONCLUSIVE`,
+     never PASS. Persist tool artifacts before publishing verification events.
+   - Verify: `uv run pytest tests/unit/verification
+     tests/integration/verification -q`.
+5. [x] Apply deterministic policy, ranking and delivery controls.
+   - Exclude hard-gate failures before soft scoring; rank the remaining
+     candidates by regression safety, diff coverage, minimality and static
+     delta with stable tie-breakers.
+   - Make duplicate commands/retries return the same artifacts and event IDs,
+     reject expired leases/late results, and prove cleanup leaves no worktrees
+     or task caches.
+   - Verify: `uv run pytest tests/unit/workflow/test_patch_policy.py
+     tests/integration/workers/test_phase2_workers.py tests/replay -q`.
+6. [x] Expand evaluation, documentation and the canonical Gate.
+   - Add fixed samples for a repairable defect, non-applicable Patch, regression
+     Patch, pre-existing baseline failure and insufficient evidence. Generate a
+     deterministic quality/latency/cost comparison report without a paid model.
+   - Update Worker, sandbox, evaluation, README and validation records. Add a
+     Phase 2 Gate that first runs the complete Phase 1 Gate and then all Phase 2
+     contract, integration, security, replay and evaluation checks.
+   - Verify: `uv run python -m tools.phase2_gate` and `git diff --check`.
+
+### Phase 2 Gate checklist
+
+- [x] Phase 1 canonical Gate remains green.
+- [x] Schemas, Golden examples, OpenAPI and generated clients are drift-free.
+- [x] Every accepted fixed Issue yields at least two bounded candidates tied to
+      the same base SHA and verified target blobs.
+- [x] Baseline precedes candidate checks and preserves pre-existing failures.
+- [x] Candidate worktrees, caches and container side effects are independent and
+      removed after success, retry, cancellation and timeout.
+- [x] Fail-to-pass, pass-to-pass, changed-line and changed-branch evidence is
+      traceable to immutable Artifacts; total coverage is not used as a proxy.
+- [x] Infrastructure, test, Patch, budget and cancellation outcomes are distinct;
+      `INCONCLUSIVE` can never satisfy a hard gate.
+- [x] Candidate test modifications are rejected unless a policy-approved test
+      defect Issue explicitly permits them.
+- [x] Policy replay is byte-deterministic and hard-gate failures never receive a
+      soft rank.
+- [x] Duplicate delivery, retry and late results create no duplicate Artifact,
+      verification event or external side effect. Retry identity is based on
+      stable business inputs and excludes per-delivery envelope metadata.
+- [x] Sandbox runs without host credentials, public network, root privileges,
+      excess capabilities or unbounded CPU/memory/PID/disk/time.
+- [x] Five required evaluation classes and the comparison report reproduce
+      offline; no paid model or `.env` secret is used.
+
+### Expected commit split
+
+1. `docs: define Phase 2 isolated verification boundary`
+2. `feat(contracts): freeze Phase 2 patch and verification schemas`
+3. `feat(verification): add Python baseline and isolated worktrees`
+4. `feat(verification): add candidate checks and diff coverage`
+5. `feat(workflow): add deterministic patch policy and ranking`
+6. `test: add Phase 2 fixtures evaluation and gate`
+
+### Phase 2 risks
+
+| Risk | Mitigation |
+| --- | --- |
+| Candidate observes another candidate's state | Unique detached worktree, cache and sandbox identity per candidate; cleanup assertions |
+| Patch changes tests to hide a regression | Reject test-file changes by default; require an explicit policy-approved test-defect Issue |
+| Coverage is overstated | Intersect coverage.py branch/line facts with changed lines; report missing facts as inconclusive |
+| Existing test failures are blamed on a candidate | Persist baseline first and compare test IDs/status transitions |
+| Tool outage becomes an apparent pass | Typed failure category plus explicit `INCONCLUSIVE`; hard gate requires complete facts |
+| Repository content escapes the execution boundary | Rootless non-root image, deny network, no host environment, bounded mounts and resources |
+| Retry leaves worktrees or duplicate results | Stable idempotency ledger, terminal-result guard and `finally` cleanup with residual-state tests |
+
+### Phase 2 validation results
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `python -m tools.phase2_gate` | Passed | Complete Phase 1 regression plus Phase 2 Gate in 171.8 seconds |
+| Phase 1 regression inside Gate | Passed | 53 unit, 84 contract, 28 integration, 1 E2E, 1 replay and 19 security tests; 1 Phase 2 Docker test intentionally deferred to the Phase 2 segment |
+| Phase 2 focused tests | Passed | 6 contract/eval, 6 unit, 9 integration, 2 security and 1 replay tests |
+| `python -m tools.check_phase2_sandbox` | Passed | Image `sha256:7644158b2b91e5f731bef01bb0535aef135bdc77b337f11e23c79f336324bf02`; UID 65532 and deny-network runtime |
+| `python -m evals.runner --suite phase2-smoke` | Passed | Five required classes, outcome accuracy 1.0, fixture mean 2467 ms, model cost 0 |
+| Contract/OpenAPI/client drift checks | Passed | JSON Schema, Golden JSON, OpenAPI, TypeScript and Python clients reproduce |
+
+**Phase 2: PASS.** The fixed Python defect produces two independently verified
+candidates and the deterministic policy selects the smaller hard-gate survivor.
+Baseline, fail-to-pass, pass-to-pass, diff line/branch coverage and static delta
+are retained as immutable Artifact evidence. Duplicate commands, cancellation,
+budget exhaustion, late results and cleanup are covered. Phase 3 remains
+unauthorized and no commit, push, PR creation or merge was performed.
+
+Environment note: Docker Desktop is now the canonical local runtime. Its daemon
+reports rootless false while all required container restrictions pass. Local
+Gate execution does not require WSL; production still requires the managed CI
+signing identity and gVisor boundary defined by D05.
+
+### Phase 2 re-acceptance — 2026-06-21
+
+The retry/idempotency defect found by the manual contract audit was reproduced,
+fixed and added to the canonical integration suite:
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `python -m uv run python -m tools.phase1_gate` | Passed | Initial acceptance run: 53 unit, 84 contract, 28 integration, 1 E2E, 1 replay and 19 security tests; drift, migration, event compatibility and sensitive-information checks passed |
+| `python -m uv run python -m tools.phase2_gate` | Passed | Post-fix run in 156.4 seconds: 53 unit, 84 contract, 29 Phase 1 integration, 1 E2E, 1 replay and 19 security; 5 Phase 2 contract, 1 eval contract, 6 unit, 10 integration, 2 security and 1 replay tests passed |
+| Executable regression-Patch audit | Passed | F2P changed failed to passed, P2P changed passed to failed, hard gate rejected the candidate, diff line/branch coverage was 1.0, static delta was zero and no worktree remained |
+| Same idempotency key with `attempt=2` | Passed | A new command ID and attempt reuse the committed terminal result without a second handler call; changed Worker input still raises an idempotency conflict |
+
+Required fixture outcomes were checked as follows:
+
+| Fixture class | Observed result |
+| --- | --- |
+| Repairable | Two isolated candidates passed F2P/P2P and hard gates; deterministic policy selected the smaller candidate |
+| Regression | Target defect passed F2P, original test failed P2P, and the candidate was excluded by the hard gate |
+| Non-applicable | Blob mismatch produced `FAIL/PATCH`, not an infrastructure result |
+| Pre-existing baseline failure | The same failure remained failed before and after the Patch and was not attributed to the candidate |
+| Budget exhausted | Tool timeout produced `BUDGET_EXHAUSTED/BUDGET`, never PASS, and cleanup completed |
+
+The stable fingerprint retains tenant, task, workflow, budget and Worker input
+while excluding command ID, attempt, deadline, lease and trace metadata. Exact
+duplicates and retries therefore return the first committed terminal result;
+reusing the key for different Patch, baseline, profile or other business input
+is still rejected. Cancellation, budget timeout, heartbeat-expired late results,
+base/blob validation, baseline-first verification, candidate isolation,
+cleanup, tool-derived facts and deterministic hard-gate ranking remain green.
+
+**Phase 2 re-acceptance: PASS.** The Phase 3 entry Gate is satisfied, but this
+task did not start Phase 3 or authorize any automatic Patch publication.

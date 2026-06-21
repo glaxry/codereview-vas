@@ -14,7 +14,9 @@
     {
       "check_id": "syntax",
       "duration_ms": 20,
-      "error_code": null,
+      "exit_code": 0,
+      "failure_kind": null,
+      "kind": "syntax",
       "output": {
         "artifact_id": "00000000-0000-4000-8000-000000000004",
         "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -24,16 +26,26 @@
         "size_bytes": 128,
         "tenant_id": "00000000-0000-4000-8000-000000000001"
       },
-      "status": "passed"
+      "status": "passed",
+      "tool": {
+        "invocation_id": "00000000-0000-4000-8000-000000000008",
+        "tool_name": "fixture-analyzer",
+        "tool_version": "1.0.0"
+      }
     }
   ],
   "completed_at": "2026-06-20T08:00:00Z",
   "coverage": {
+    "changed_branches": 5,
+    "changed_lines": 20,
+    "covered_changed_branches": 4,
+    "covered_changed_lines": 19,
     "diff_branch_coverage": 0.8,
     "diff_line_coverage": 0.95,
     "total_coverage_delta": 0.01
   },
   "decision": "pass",
+  "failure_kind": null,
   "flaky_tests": [],
   "hard_gate_passed": true,
   "result": {
@@ -45,8 +57,24 @@
     "size_bytes": 256,
     "tenant_id": "00000000-0000-4000-8000-000000000001"
   },
+  "sandbox_image_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "static_analysis": {
+    "baseline_findings": 1,
+    "candidate_findings": 0,
+    "new_findings": 0,
+    "resolved_findings": 1
+  },
   "task_id": "00000000-0000-4000-8000-000000000002",
   "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "test_plan": {
+    "artifact_id": "00000000-0000-4000-8000-000000000004",
+    "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "tool_output",
+    "media_type": "application/json",
+    "sensitivity": "internal",
+    "size_bytes": 128,
+    "tenant_id": "00000000-0000-4000-8000-000000000001"
+  },
   "test_transitions": [
     {
       "base_status": "failed",

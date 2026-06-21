@@ -3,6 +3,26 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "changed_branches": {
+      "minimum": 0,
+      "title": "Changed Branches",
+      "type": "integer"
+    },
+    "changed_lines": {
+      "minimum": 1,
+      "title": "Changed Lines",
+      "type": "integer"
+    },
+    "covered_changed_branches": {
+      "minimum": 0,
+      "title": "Covered Changed Branches",
+      "type": "integer"
+    },
+    "covered_changed_lines": {
+      "minimum": 0,
+      "title": "Covered Changed Lines",
+      "type": "integer"
+    },
     "diff_branch_coverage": {
       "maximum": 1.0,
       "minimum": 0.0,
@@ -23,7 +43,11 @@
     }
   },
   "required": [
+    "changed_lines",
+    "covered_changed_lines",
     "diff_line_coverage",
+    "changed_branches",
+    "covered_changed_branches",
     "diff_branch_coverage",
     "total_coverage_delta"
   ],

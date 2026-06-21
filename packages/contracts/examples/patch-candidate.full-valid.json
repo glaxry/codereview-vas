@@ -24,10 +24,18 @@
     "prompt_id": "phase0.fixture",
     "prompt_version": "1.0.0"
   },
+  "generator_version": "1.0.0",
+  "hypothesis": "An explicit empty-token guard restores the authentication invariant.",
   "intent": "Reject empty tokens before verification.",
   "issue_id": "00000000-0000-4000-8000-000000000009",
   "risk_flags": [],
   "status": "proposed",
+  "target_blobs": [
+    {
+      "blob_sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "path": "src/auth.py"
+    }
+  ],
   "task_id": "00000000-0000-4000-8000-000000000002",
   "tenant_id": "00000000-0000-4000-8000-000000000001"
 }

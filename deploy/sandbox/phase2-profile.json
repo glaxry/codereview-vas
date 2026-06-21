@@ -1,0 +1,18 @@
+{
+  "cap_drop": ["ALL"],
+  "cpu_count": 1.0,
+  "image": "codereview-mas-verifier:phase2",
+  "memory_bytes": 536870912,
+  "network": "none",
+  "no_host_environment": true,
+  "no_new_privileges": true,
+  "pids_limit": 128,
+  "read_only_root": true,
+  "tmpfs": {
+    "/home/sandbox": "rw,noexec,nosuid,size=16m",
+    "/tmp": "rw,noexec,nosuid,size=32m"
+  },
+  "user": "65532:65532",
+  "wall_time_seconds": 900,
+  "workspace_mount": "rw"
+}
