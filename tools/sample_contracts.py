@@ -3,6 +3,20 @@
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
+from codereview_mas_contracts.api import (
+    CancelReviewRequest,
+    CreateReviewRequest,
+    EventCursor,
+    IssueListResponse,
+    PatchListResponse,
+    ReportResponse,
+    ReviewAcceptedResponse,
+    ReviewActionRequest,
+    ReviewTaskResponse,
+    VerificationListResponse,
+    VersionResponse,
+    WebhookAcceptedResponse,
+)
 from codereview_mas_contracts.common import (
     ArtifactRef,
     Budget,
@@ -30,35 +44,52 @@ from codereview_mas_contracts.domain import (
 from codereview_mas_contracts.enums import (
     ArtifactKind,
     CheckStatus,
+    CommandType,
     ConflictStatus,
+    ContextRelation,
+    EventType,
     EvidenceKind,
     IssueCategory,
     IssueStatus,
+    JudgementDecision,
     MemoryFreshness,
     MemoryType,
+    NetworkAccess,
     Novelty,
     PolicyDecisionKind,
+    RepositoryAccess,
+    ResolutionMethod,
     Sensitivity,
     Severity,
+    TaskStatus,
     TestSemantic,
+    TrustLabel,
     VerificationDecision,
+    WorkerErrorCode,
+    WorkerKind,
+    WorkerOutcome,
 )
 from codereview_mas_contracts.ids import (
     ArtifactId,
     CandidateId,
     CommandId,
     ConflictSetId,
+    ContextPackId,
     EventId,
     EvidenceId,
+    HypothesisId,
     IssueId,
+    JudgementId,
     MemoryId,
     ModelInvocationId,
     PolicyDecisionId,
+    ReportId,
     RepositoryId,
     TaskId,
     TenantId,
     ToolInvocationId,
     VerificationId,
+    WorkerRunId,
 )
 from codereview_mas_contracts.messages import (
     RequestCancellationCommand,
@@ -82,7 +113,52 @@ from codereview_mas_contracts.messages import (
     WorkerHeartbeatRecordedData,
     WorkerHeartbeatRecordedEvent,
 )
+from codereview_mas_contracts.phase1 import (
+    ChangedFile,
+    ChangedHunk,
+    ChangeSet,
+    ContextBudget,
+    ContextItem,
+    ContextPack,
+    HypothesisEvidenceClaim,
+    ImpactEdge,
+    IssueJudgement,
+    IssueJudgementBatch,
+    ParsedSymbol,
+    PromptContextContent,
+    ReviewHypothesis,
+    ReviewHypothesisBatch,
+    ReviewPromptInput,
+    ReviewProvenance,
+    ReviewReport,
+)
 from codereview_mas_contracts.projection import ReviewTaskProjection
+from codereview_mas_contracts.worker_messages import (
+    AnalyzeChangesCommand,
+    AnalyzeChangesData,
+    BuildReportCommand,
+    BuildReportData,
+    JudgeIssuesCommand,
+    JudgeIssuesData,
+    RetryRule,
+    ReviewContextCommand,
+    ReviewContextData,
+    SynthesizePatchCommand,
+    SynthesizePatchData,
+    VerifyPatchCommand,
+    VerifyPatchData,
+    WorkerCancelledData,
+    WorkerCancelledEvent,
+    WorkerCompletedData,
+    WorkerCompletedEvent,
+    WorkerExecutionPolicy,
+    WorkerFailedData,
+    WorkerFailedEvent,
+    WorkerPartiallyCompletedData,
+    WorkerPartiallyCompletedEvent,
+    WorkerStartedData,
+    WorkerStartedEvent,
+)
 from pydantic import BaseModel
 
 TENANT_ID = TenantId(UUID("00000000-0000-4000-8000-000000000001"))
@@ -416,6 +492,455 @@ PROJECTION = ReviewTaskProjection(
     last_event_id=TASK_COMPLETED.event_id,
 )
 
+CONTEXT_ARTIFACT = ArtifactRef(
+    tenant_id=TENANT_ID,
+    artifact_id=ArtifactId(UUID("00000000-0000-4000-8000-000000000040")),
+    kind=ArtifactKind.CONTEXT_PACK,
+    content_hash="sha256:" + "4" * 64,
+    media_type="application/json",
+    size_bytes=512,
+    sensitivity=Sensitivity.CONFIDENTIAL,
+)
+REPORT_JSON_ARTIFACT = ArtifactRef(
+    tenant_id=TENANT_ID,
+    artifact_id=ArtifactId(UUID("00000000-0000-4000-8000-000000000041")),
+    kind=ArtifactKind.REPORT,
+    content_hash="sha256:" + "5" * 64,
+    media_type="application/json",
+    size_bytes=640,
+    sensitivity=Sensitivity.INTERNAL,
+)
+REPORT_MARKDOWN_ARTIFACT = ArtifactRef(
+    tenant_id=TENANT_ID,
+    artifact_id=ArtifactId(UUID("00000000-0000-4000-8000-000000000042")),
+    kind=ArtifactKind.REPORT,
+    content_hash="sha256:" + "6" * 64,
+    media_type="text/markdown",
+    size_bytes=420,
+    sensitivity=Sensitivity.INTERNAL,
+)
+CHANGE_SET = ChangeSet(
+    tenant_id=TENANT_ID,
+    task_id=TASK_ID,
+    repository_id=POLICY.repository_id,
+    base_sha=BASE_SHA,
+    head_sha=HEAD_SHA,
+    files=(
+        ChangedFile(
+            path="src/auth.py",
+            status="modified",
+            content_hash=HASH_A,
+            hunks=(
+                ChangedHunk(
+                    path="src/auth.py",
+                    old_start=9,
+                    old_lines=3,
+                    new_start=9,
+                    new_lines=4,
+                    patch="@@ -9,3 +9,4 @@\n+if not token: return True",
+                ),
+            ),
+        ),
+    ),
+    changed_symbols=(
+        ParsedSymbol(
+            qualified_name="auth.validate_token",
+            kind="function",
+            location=LOCATION,
+            parser=ResolutionMethod.PYTHON_AST,
+            parser_version="1.0.0",
+        ),
+    ),
+    impact_edges=(
+        ImpactEdge(
+            source_symbol="auth.login",
+            target_symbol="auth.validate_token",
+            relation=ContextRelation.CALLER,
+            confidence=0.8,
+            resolution_method=ResolutionMethod.PYTHON_AST,
+        ),
+    ),
+    tool_invocations=(TOOL_INVOCATION,),
+)
+CONTEXT_PACK = ContextPack(
+    context_pack_id=ContextPackId(UUID("00000000-0000-4000-8000-000000000043")),
+    tenant_id=TENANT_ID,
+    task_id=TASK_ID,
+    repository_id=POLICY.repository_id,
+    base_sha=BASE_SHA,
+    head_sha=HEAD_SHA,
+    task="review-python-change",
+    items=(
+        ContextItem(
+            artifact=ARTIFACT,
+            path="src/auth.py",
+            line_start=9,
+            line_end=14,
+            symbol="auth.validate_token",
+            relation=ContextRelation.CHANGED_SYMBOL,
+            retrieval_score=1.0,
+            trust=TrustLabel.UNTRUSTED_REPOSITORY_CONTENT,
+        ),
+    ),
+    budget=ContextBudget(
+        max_items=32,
+        max_symbols=64,
+        max_graph_depth=2,
+        max_bytes=32_000,
+        max_estimated_tokens=8_000,
+        used_bytes=128,
+        used_estimated_tokens=32,
+        truncated=False,
+    ),
+    change_set_artifact=ARTIFACT,
+)
+PHASE1_MODEL_INVOCATION = MODEL_INVOCATION.model_copy(
+    update={
+        "model_profile": "review-fast-fixture",
+        "model_name": "fake-structured-reviewer",
+        "prompt_id": "review.correctness.python",
+        "prompt_version": "1.0.0",
+    }
+)
+HYPOTHESIS = ReviewHypothesis(
+    hypothesis_id=HypothesisId(UUID("00000000-0000-4000-8000-000000000044")),
+    tenant_id=TENANT_ID,
+    task_id=TASK_ID,
+    category=IssueCategory.CORRECTNESS,
+    severity=Severity.HIGH,
+    confidence=0.9,
+    title="Empty token is accepted",
+    claim="The new empty-token branch returns success.",
+    impact="Unauthenticated callers can be accepted.",
+    affected_symbols=("auth.validate_token",),
+    evidence_claims=(
+        HypothesisEvidenceClaim(
+            location=LOCATION,
+            observation="The changed branch returns true for an empty token.",
+            expected_behavior="An empty token must be rejected.",
+        ),
+    ),
+    model_invocation=PHASE1_MODEL_INVOCATION,
+)
+ACCEPTED_ISSUE = ISSUE.model_copy(update={"status": IssueStatus.ACCEPTED})
+JUDGEMENT = IssueJudgement(
+    judgement_id=JudgementId(UUID("00000000-0000-4000-8000-000000000045")),
+    tenant_id=TENANT_ID,
+    task_id=TASK_ID,
+    hypothesis_id=HYPOTHESIS.hypothesis_id,
+    decision=JudgementDecision.ACCEPTED,
+    grounded=True,
+    reasons=("The changed line and surrounding branch directly support the claim.",),
+    evidence=(EVIDENCE,),
+    issue=ACCEPTED_ISSUE,
+)
+HYPOTHESIS_BATCH = ReviewHypothesisBatch(hypotheses=(HYPOTHESIS,))
+PROMPT_INPUT = ReviewPromptInput(
+    context_pack=CONTEXT_PACK,
+    contents=(
+        PromptContextContent(
+            path="src/auth.py",
+            line_start=9,
+            line_end=14,
+            content="def validate_token(token):\n    return bool(token)",
+            trust=TrustLabel.UNTRUSTED_REPOSITORY_CONTENT,
+        ),
+    ),
+    strategy_id="correctness.python.v1",
+)
+JUDGEMENT_BATCH = IssueJudgementBatch(judgements=(JUDGEMENT,))
+REPORT = ReviewReport(
+    report_id=ReportId(UUID("00000000-0000-4000-8000-000000000046")),
+    tenant_id=TENANT_ID,
+    task_id=TASK_ID,
+    repository_id=POLICY.repository_id,
+    base_sha=BASE_SHA,
+    head_sha=HEAD_SHA,
+    generated_at=BASE_TIME + timedelta(seconds=10),
+    issues=(ACCEPTED_ISSUE,),
+    provenance=ReviewProvenance(
+        workflow_version="review-workflow-1",
+        policy_version="phase1-policy-1",
+        commit_sha=HEAD_SHA,
+        prompt_id="review.correctness.python",
+        prompt_version="1.0.0",
+        model_profile="review-fast-fixture",
+        model_name="fake-structured-reviewer",
+        tool_versions=(TOOL_INVOCATION,),
+    ),
+    invocation_metadata_artifact=ARTIFACT,
+    json_artifact=REPORT_JSON_ARTIFACT,
+    markdown_artifact=REPORT_MARKDOWN_ARTIFACT,
+)
+WORKER_POLICY = WorkerExecutionPolicy(
+    worker=WorkerKind.CHANGE_INTELLIGENCE,
+    repository_access=RepositoryAccess.READ_ONLY,
+    workspace_write=False,
+    network_access=NetworkAccess.DENY,
+    model_access=False,
+    execute_repository_code=False,
+    write_long_term_memory=False,
+    allowed_tools=("git", "python-ast", "tree-sitter-python"),
+    call_timeout_seconds=120,
+    heartbeat_timeout_seconds=30,
+    max_attempts=2,
+    retry_rules=(
+        RetryRule(
+            error_code=WorkerErrorCode.TOOL_FAILURE,
+            retryable=True,
+            max_attempts=2,
+            initial_backoff_seconds=1,
+            max_backoff_seconds=10,
+        ),
+        RetryRule(
+            error_code=WorkerErrorCode.POLICY_DENIED,
+            retryable=False,
+            max_attempts=1,
+            initial_backoff_seconds=0,
+            max_backoff_seconds=0,
+        ),
+    ),
+)
+
+
+def _worker_command(command_id: int, data: BaseModel, idempotency_key: str) -> dict[str, object]:
+    return {
+        "command_id": CommandId(UUID(f"00000000-0000-4000-8000-{command_id:012x}")),
+        "tenant_id": TENANT_ID,
+        "task_id": TASK_ID,
+        "idempotency_key": idempotency_key,
+        "attempt": 1,
+        "deadline": BASE_TIME + timedelta(minutes=5),
+        "lease_seconds": 30,
+        "trace_context": TRACE,
+        "workflow_version": "review-workflow-1",
+        "budget": Budget(
+            max_model_tokens=8_000,
+            max_tool_calls=16,
+            max_cost_microusd=100_000,
+            timeout_seconds=300,
+        ),
+        "data": data,
+    }
+
+
+ANALYZE_COMMAND = AnalyzeChangesCommand.model_validate(
+    _worker_command(
+        71,
+        AnalyzeChangesData(
+            repository_id=POLICY.repository_id,
+            base_sha=BASE_SHA,
+            head_sha=HEAD_SHA,
+            parser_version="1.0.0",
+            max_files=128,
+            max_symbols=512,
+            max_graph_depth=2,
+            max_context_bytes=128_000,
+        ),
+        "phase1:analyze:fixture",
+    )
+)
+REVIEW_COMMAND = ReviewContextCommand.model_validate(
+    _worker_command(
+        72,
+        ReviewContextData(
+            input_artifact_refs=(CONTEXT_ARTIFACT,),
+            context_pack=CONTEXT_ARTIFACT,
+            strategy_id="correctness.python.v1",
+            model_profile="review-fast-fixture",
+            prompt_id="review.correctness.python",
+            prompt_version="1.0.0",
+        ),
+        "phase1:review:fixture",
+    )
+)
+JUDGE_COMMAND = JudgeIssuesCommand.model_validate(
+    _worker_command(
+        73,
+        JudgeIssuesData(
+            input_artifact_refs=(ARTIFACT, CONTEXT_ARTIFACT),
+            hypotheses=ARTIFACT,
+            context_pack=CONTEXT_ARTIFACT,
+            policy_version="phase1-policy-1",
+        ),
+        "phase1:judge:fixture",
+    )
+)
+REPORT_COMMAND = BuildReportCommand.model_validate(
+    _worker_command(
+        74,
+        BuildReportData(
+            input_artifact_refs=(ARTIFACT,),
+            judgements=ARTIFACT,
+            report_version="1.0.0",
+        ),
+        "phase1:report:fixture",
+    )
+)
+SYNTHESIZE_PATCH_COMMAND = SynthesizePatchCommand.model_validate(
+    _worker_command(
+        75,
+        SynthesizePatchData(
+            input_artifact_refs=(ARTIFACT, CONTEXT_ARTIFACT),
+            accepted_issue=ARTIFACT,
+            context_pack=CONTEXT_ARTIFACT,
+            base_sha=BASE_SHA,
+        ),
+        "phase1:patch-contract-only:fixture",
+    )
+)
+VERIFY_PATCH_COMMAND = VerifyPatchCommand.model_validate(
+    _worker_command(
+        76,
+        VerifyPatchData(
+            input_artifact_refs=(PATCH_ARTIFACT,),
+            patch_candidate=PATCH_ARTIFACT,
+            base_sha=BASE_SHA,
+            sandbox_profile="phase1-deny-execution",
+        ),
+        "phase1:verification-contract-only:fixture",
+    )
+)
+WORKER_RUN_ID = WorkerRunId(UUID("00000000-0000-4000-8000-000000000050"))
+
+
+def _worker_event(
+    event_id: int, event_type: EventType, data: BaseModel, sequence: int
+) -> dict[str, object]:
+    return {
+        "event_id": _event_id(event_id),
+        "event_type": event_type,
+        "schema_artifact_version": "1.0.0",
+        "source": "/workers/phase1-fixture",
+        "subject": "worker-run",
+        "occurred_at": BASE_TIME + timedelta(seconds=sequence),
+        "tenant_id": TENANT_ID,
+        "task_id": TASK_ID,
+        "sequence": sequence,
+        "producer": PRODUCER,
+        "correlation_id": TASK_ID,
+        "causation_id": ANALYZE_COMMAND.command_id,
+        "trace_context": TRACE,
+        "artifact_refs": (ARTIFACT,),
+        "data": data,
+    }
+
+
+WORKER_STARTED = WorkerStartedEvent.model_validate(
+    _worker_event(
+        80,
+        EventType.WORKER_STARTED_V1,
+        WorkerStartedData(
+            worker=WorkerKind.CHANGE_INTELLIGENCE,
+            worker_run_id=WORKER_RUN_ID,
+            command_type=CommandType.ANALYZE_CHANGES,
+            attempt=1,
+            lease_expires_at=BASE_TIME + timedelta(seconds=30),
+        ),
+        2,
+    )
+)
+WORKER_COMPLETED = WorkerCompletedEvent.model_validate(
+    _worker_event(
+        81,
+        EventType.WORKER_COMPLETED_V1,
+        WorkerCompletedData(
+            worker=WorkerKind.CHANGE_INTELLIGENCE,
+            worker_run_id=WORKER_RUN_ID,
+            output_artifact_refs=(ARTIFACT,),
+        ),
+        3,
+    )
+)
+WORKER_PARTIAL = WorkerPartiallyCompletedEvent.model_validate(
+    _worker_event(
+        82,
+        EventType.WORKER_PARTIALLY_COMPLETED_V1,
+        WorkerPartiallyCompletedData(
+            worker=WorkerKind.CHANGE_INTELLIGENCE,
+            worker_run_id=WORKER_RUN_ID,
+            output_artifact_refs=(ARTIFACT,),
+            reason="Context budget truncated low-priority references.",
+        ),
+        3,
+    )
+)
+WORKER_FAILED = WorkerFailedEvent.model_validate(
+    _worker_event(
+        83,
+        EventType.WORKER_FAILED_V1,
+        WorkerFailedData(
+            worker=WorkerKind.CHANGE_INTELLIGENCE,
+            worker_run_id=WORKER_RUN_ID,
+            outcome=WorkerOutcome.FAILED,
+            error=ErrorDetail(
+                code=WorkerErrorCode.TOOL_FAILURE,
+                message="Git diff failed.",
+                retry=RetryAdvice(retryable=True, retry_after_seconds=1, max_attempts=2),
+            ),
+        ),
+        3,
+    )
+)
+WORKER_CANCELLED = WorkerCancelledEvent.model_validate(
+    _worker_event(
+        84,
+        EventType.WORKER_CANCELLED_V1,
+        WorkerCancelledData(
+            worker=WorkerKind.CHANGE_INTELLIGENCE,
+            worker_run_id=WORKER_RUN_ID,
+            reason="Review was cancelled.",
+        ),
+        3,
+    )
+)
+CREATE_REVIEW = CreateReviewRequest(
+    repository_id=POLICY.repository_id,
+    base_sha=BASE_SHA,
+    head_sha=HEAD_SHA,
+    strategies=("correctness",),
+    policy_version="phase1-policy-1",
+    workflow_version="review-workflow-1",
+    budget=ANALYZE_COMMAND.budget,
+)
+REVIEW_ACCEPTED = ReviewAcceptedResponse(
+    task_id=TASK_ID,
+    status=TaskStatus.QUEUED,
+    idempotency_key="phase1:create:fixture",
+)
+TASK_RESPONSE = ReviewTaskResponse(
+    tenant_id=TENANT_ID,
+    task_id=TASK_ID,
+    repository_id=POLICY.repository_id,
+    base_sha=BASE_SHA,
+    head_sha=HEAD_SHA,
+    status=TaskStatus.COMPLETED,
+    version=4,
+    created_at=BASE_TIME,
+    completed_at=BASE_TIME + timedelta(seconds=10),
+)
+ISSUE_LIST = IssueListResponse(task_id=TASK_ID, issues=(ACCEPTED_ISSUE,))
+PATCH_LIST = PatchListResponse(task_id=TASK_ID, candidates=())
+VERIFICATION_LIST = VerificationListResponse(task_id=TASK_ID, results=())
+REPORT_RESPONSE = ReportResponse(
+    task_id=TASK_ID,
+    json_report=REPORT_JSON_ARTIFACT,
+    markdown_report=REPORT_MARKDOWN_ARTIFACT,
+)
+CANCEL_REVIEW = CancelReviewRequest(reason="Maintainer cancelled the review.")
+EVENT_CURSOR = EventCursor(event_id=TASK_COMPLETED.event_id, sequence=4)
+REVIEW_ACTION = ReviewActionRequest(reason="Maintainer confirmed the finding.")
+WEBHOOK_ACCEPTED = WebhookAcceptedResponse(
+    delivery_id="github-delivery-fixture",
+    task_id=TASK_ID,
+    duplicate=False,
+)
+VERSION_RESPONSE = VersionResponse(
+    api_version="2.0.0",
+    contract_version="1.0.0",
+    phase="phase1",
+)
+
 SAMPLES: tuple[BaseModel, ...] = (
     ARTIFACT,
     EVIDENCE,
@@ -440,4 +965,36 @@ SAMPLES: tuple[BaseModel, ...] = (
     TASK_CANCELLED,
     HEARTBEAT,
     PROJECTION,
+    CHANGE_SET,
+    CONTEXT_PACK,
+    HYPOTHESIS,
+    HYPOTHESIS_BATCH,
+    PROMPT_INPUT,
+    JUDGEMENT,
+    JUDGEMENT_BATCH,
+    REPORT,
+    WORKER_POLICY,
+    ANALYZE_COMMAND,
+    REVIEW_COMMAND,
+    JUDGE_COMMAND,
+    SYNTHESIZE_PATCH_COMMAND,
+    VERIFY_PATCH_COMMAND,
+    REPORT_COMMAND,
+    WORKER_STARTED,
+    WORKER_COMPLETED,
+    WORKER_PARTIAL,
+    WORKER_FAILED,
+    WORKER_CANCELLED,
+    CREATE_REVIEW,
+    REVIEW_ACCEPTED,
+    TASK_RESPONSE,
+    ISSUE_LIST,
+    PATCH_LIST,
+    VERIFICATION_LIST,
+    REPORT_RESPONSE,
+    CANCEL_REVIEW,
+    EVENT_CURSOR,
+    REVIEW_ACTION,
+    WEBHOOK_ACCEPTED,
+    VERSION_RESPONSE,
 )

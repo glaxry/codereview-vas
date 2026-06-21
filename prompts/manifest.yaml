@@ -6,8 +6,19 @@ prompts:
     input_schema: packages/contracts/schemas/review-task-projection.v1.json
     output_schema: packages/contracts/schemas/review-issue.v1.json
     template: prompts/templates/phase0-review-hypothesis.txt
-    template_hash: sha256:39355914bfb70dff88259c8302c581dbab8c0fc1e75692ba8406c5418f21bd56
+    template_hash: sha256:6c29866305510d6a09a1e6c5afa6d0772b67abfb92b8378a4535b762ccff0e30
     compatible_model_profiles:
       - fixture-no-model
     eval_suite: evals/manifests/phase0-smoke.yaml
     status: draft
+  - prompt_id: review.correctness.python
+    version: 1.0.0
+    owner: review-worker
+    input_schema: packages/contracts/schemas/review-prompt-input.v1.json
+    output_schema: packages/contracts/schemas/review-hypothesis-batch.v1.json
+    template: prompts/templates/review-correctness-python-v1.txt
+    template_hash: sha256:084ca5ed6b2278463f6509e9f5f3768686de3de8b365d5067914d5612405e362
+    compatible_model_profiles:
+      - review-fast-fixture
+    eval_suite: evals/manifests/phase1-smoke.yaml
+    status: active

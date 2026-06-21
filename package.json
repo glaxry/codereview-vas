@@ -5,11 +5,14 @@
   "scripts": {
     "docs:check": "markdownlint-cli2 \"README.md\" \"AGENTS.md\" \"PLANS.md\" \"docs/engineering/**/*.md\" \"docs/decisions/**/*.md\"",
     "types:generate": "node tools/generate_types.mjs",
-    "types:check": "node tools/generate_types.mjs --check && tsc --noEmit --project tsconfig.json"
+    "types:check": "node tools/generate_types.mjs --check && tsc --noEmit --project tsconfig.json",
+    "openapi:generate": "node tools/generate_openapi_types.mjs",
+    "openapi:check": "node tools/generate_openapi_types.mjs --check"
   },
   "devDependencies": {
     "json-schema-to-typescript": "15.0.4",
     "markdownlint-cli2": "0.20.0",
+    "openapi-typescript": "^7.10.1",
     "typescript": "5.9.3"
   }
 }

@@ -1,0 +1,28 @@
+{
+  "$defs": {
+    "EventId": {
+      "format": "uuid",
+      "title": "EventId",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/event-cursor/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "$ref": "#/$defs/EventId"
+    },
+    "sequence": {
+      "minimum": 1,
+      "title": "Sequence",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "event_id",
+    "sequence"
+  ],
+  "title": "EventCursor",
+  "type": "object"
+}

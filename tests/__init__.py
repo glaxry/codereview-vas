@@ -1,0 +1,1 @@
+"""CodeReview-MAS test package."""

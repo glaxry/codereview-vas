@@ -1,0 +1,32 @@
+{
+  "$id": "https://schemas.codereview-mas.dev/contracts/version-response/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "api_version": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Api Version",
+      "type": "string"
+    },
+    "contract_version": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "phase": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Phase",
+      "type": "string"
+    }
+  },
+  "required": [
+    "api_version",
+    "contract_version",
+    "phase"
+  ],
+  "title": "VersionResponse",
+  "type": "object"
+}

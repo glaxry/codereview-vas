@@ -1,0 +1,33 @@
+{
+  "attempt": 1,
+  "budget": {
+    "max_cost_microusd": 100000,
+    "max_model_tokens": 8000,
+    "max_tool_calls": 16,
+    "timeout_seconds": 300
+  },
+  "command_id": "00000000-0000-4000-8000-000000000047",
+  "data": {
+    "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "command_type": "analyze_changes",
+    "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+    "input_artifact_refs": [],
+    "max_context_bytes": 128000,
+    "max_files": 128,
+    "max_graph_depth": 2,
+    "max_symbols": 512,
+    "parser_version": "1.0.0",
+    "repository_id": "00000000-0000-4000-8000-00000000000d"
+  },
+  "deadline": "2026-06-20T08:05:00Z",
+  "idempotency_key": "phase1:analyze:fixture",
+  "lease_seconds": 30,
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "trace_context": {
+    "traceparent": "00-11111111111111111111111111111111-2222222222222222-01",
+    "tracestate": null
+  },
+  "unexpected_phase0_field": true,
+  "workflow_version": "review-workflow-1"
+}

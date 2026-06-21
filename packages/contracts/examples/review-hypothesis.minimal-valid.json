@@ -1,0 +1,33 @@
+{
+  "affected_symbols": [
+    "auth.validate_token"
+  ],
+  "category": "correctness",
+  "claim": "The new empty-token branch returns success.",
+  "confidence": 0.9,
+  "evidence_claims": [
+    {
+      "expected_behavior": "An empty token must be rejected.",
+      "location": {
+        "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "end_line": 12,
+        "path": "src/auth.py",
+        "start_line": 10
+      },
+      "observation": "The changed branch returns true for an empty token."
+    }
+  ],
+  "hypothesis_id": "00000000-0000-4000-8000-000000000044",
+  "impact": "Unauthenticated callers can be accepted.",
+  "model_invocation": {
+    "invocation_id": "00000000-0000-4000-8000-000000000007",
+    "model_name": "fake-structured-reviewer",
+    "model_profile": "review-fast-fixture",
+    "prompt_id": "review.correctness.python",
+    "prompt_version": "1.0.0"
+  },
+  "severity": "high",
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "title": "Empty token is accepted"
+}

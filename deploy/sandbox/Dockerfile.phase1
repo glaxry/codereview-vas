@@ -1,0 +1,12 @@
+FROM python:3.14.4-slim@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727
+
+RUN apt-get update \
+    && apt-get upgrade --yes --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 65532 sandbox \
+    && useradd --uid 65532 --gid 65532 --no-create-home --shell /usr/sbin/nologin sandbox
+
+USER 65532:65532
+WORKDIR /workspace
+ENTRYPOINT ["python", "-I", "-c"]
+CMD ["import os; print(os.getuid())"]

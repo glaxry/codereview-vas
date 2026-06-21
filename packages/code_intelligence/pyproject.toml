@@ -1,0 +1,16 @@
+[project]
+name = "codereview-mas-code-intelligence"
+version = "1.0.0"
+requires-python = "==3.14.4"
+dependencies = [
+  "codereview-mas-contracts",
+  "tree-sitter>=0.25,<0.26",
+  "tree-sitter-python>=0.25,<0.26",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/codereview_mas_code_intelligence"]

@@ -5,5 +5,8 @@
     "skipLibCheck": true,
     "target": "ES2022"
   },
-  "include": ["packages/contracts/generated/typescript/**/*.d.ts"]
+  "include": [
+    "packages/contracts/generated/typescript/**/*.d.ts",
+    "apps/api/generated/typescript/**/*.d.ts"
+  ]
 }

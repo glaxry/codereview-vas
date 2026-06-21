@@ -1,0 +1,46 @@
+{
+  "attempt": 1,
+  "budget": {
+    "max_cost_microusd": 100000,
+    "max_model_tokens": 8000,
+    "max_tool_calls": 16,
+    "timeout_seconds": 300
+  },
+  "command_id": "00000000-0000-4000-8000-00000000004c",
+  "data": {
+    "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "command_type": "verify_patch",
+    "input_artifact_refs": [
+      {
+        "artifact_id": "00000000-0000-4000-8000-000000000005",
+        "content_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "kind": "patch",
+        "media_type": "text/x-diff",
+        "sensitivity": "internal",
+        "size_bytes": 256,
+        "tenant_id": "00000000-0000-4000-8000-000000000001"
+      }
+    ],
+    "patch_candidate": {
+      "artifact_id": "00000000-0000-4000-8000-000000000005",
+      "content_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "kind": "patch",
+      "media_type": "text/x-diff",
+      "sensitivity": "internal",
+      "size_bytes": 256,
+      "tenant_id": "00000000-0000-4000-8000-000000000001"
+    },
+    "sandbox_profile": "phase1-deny-execution"
+  },
+  "deadline": "2026-06-20T08:05:00Z",
+  "idempotency_key": "phase1:verification-contract-only:fixture",
+  "lease_seconds": 30,
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "trace_context": {
+    "traceparent": "00-11111111111111111111111111111111-2222222222222222-01",
+    "tracestate": null
+  },
+  "unexpected_phase0_field": true,
+  "workflow_version": "review-workflow-1"
+}

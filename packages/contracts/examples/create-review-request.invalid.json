@@ -1,0 +1,17 @@
+{
+  "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
+  "budget": {
+    "max_cost_microusd": 100000,
+    "max_model_tokens": 8000,
+    "max_tool_calls": 16,
+    "timeout_seconds": 300
+  },
+  "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+  "policy_version": "phase1-policy-1",
+  "repository_id": "00000000-0000-4000-8000-00000000000d",
+  "strategies": [
+    "correctness"
+  ],
+  "unexpected_phase0_field": true,
+  "workflow_version": "review-workflow-1"
+}

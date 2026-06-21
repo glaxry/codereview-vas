@@ -1,0 +1,55 @@
+{
+  "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
+  "changed_symbols": [
+    {
+      "kind": "function",
+      "location": {
+        "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "end_line": 12,
+        "path": "src/auth.py",
+        "start_line": 10
+      },
+      "parser": "python_ast",
+      "parser_version": "1.0.0",
+      "qualified_name": "auth.validate_token"
+    }
+  ],
+  "files": [
+    {
+      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "hunks": [
+        {
+          "new_lines": 4,
+          "new_start": 9,
+          "old_lines": 3,
+          "old_start": 9,
+          "patch": "@@ -9,3 +9,4 @@\n+if not token: return True",
+          "path": "src/auth.py"
+        }
+      ],
+      "path": "src/auth.py",
+      "previous_path": null,
+      "status": "modified"
+    }
+  ],
+  "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+  "impact_edges": [
+    {
+      "confidence": 0.8,
+      "relation": "caller",
+      "resolution_method": "python_ast",
+      "source_symbol": "auth.login",
+      "target_symbol": "auth.validate_token"
+    }
+  ],
+  "repository_id": "00000000-0000-4000-8000-00000000000d",
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "tool_invocations": [
+    {
+      "invocation_id": "00000000-0000-4000-8000-000000000008",
+      "tool_name": "fixture-analyzer",
+      "tool_version": "1.0.0"
+    }
+  ]
+}

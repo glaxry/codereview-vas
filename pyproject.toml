@@ -6,9 +6,15 @@ requires-python = "==3.14.4"
 dependencies = [
   "alembic>=1.16,<2",
   "codereview-mas-contracts",
+  "codereview-mas-artifacts",
+  "codereview-mas-code-intelligence",
   "codereview-mas-events",
   "codereview-mas-model-gateway",
   "codereview-mas-persistence",
+  "codereview-mas-workflow",
+  "codereview-mas-api",
+  "codereview-mas-worker",
+  "fastapi>=0.116,<1",
 ]
 
 [dependency-groups]
@@ -20,6 +26,8 @@ dev = [
   "ruff>=0.14,<1",
   "types-PyYAML>=6.0,<7",
   "types-jsonschema>=4.25,<5",
+  "httpx>=0.28,<1",
+  "openapi-python-client>=0.27,<1",
 ]
 
 [tool.uv]
@@ -27,22 +35,32 @@ package = false
 
 [tool.uv.workspace]
 members = [
+  "packages/artifacts",
+  "packages/code_intelligence",
   "packages/contracts",
   "packages/events",
   "packages/model_gateway",
   "packages/persistence",
+  "packages/workflow",
+  "apps/api",
+  "apps/worker",
 ]
 
 [tool.uv.sources]
 codereview-mas-contracts = { workspace = true }
+codereview-mas-artifacts = { workspace = true }
+codereview-mas-code-intelligence = { workspace = true }
 codereview-mas-events = { workspace = true }
 codereview-mas-model-gateway = { workspace = true }
 codereview-mas-persistence = { workspace = true }
+codereview-mas-workflow = { workspace = true }
+codereview-mas-api = { workspace = true }
+codereview-mas-worker = { workspace = true }
 
 [tool.ruff]
 target-version = "py314"
 line-length = 100
-extend-exclude = ["packages/contracts/generated"]
+extend-exclude = ["packages/contracts/generated", "apps/api/generated"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "RUF"]
@@ -55,7 +73,7 @@ python_version = "3.14"
 strict = true
 warn_unreachable = true
 show_error_codes = true
-exclude = ["packages/contracts/generated"]
+exclude = ["packages/contracts/generated", "apps/api/generated"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -69,7 +87,12 @@ markers = [
 branch = true
 source = [
   "codereview_mas_contracts",
+  "codereview_mas_artifacts",
+  "codereview_mas_code_intelligence",
   "codereview_mas_events",
   "codereview_mas_model_gateway",
   "codereview_mas_persistence",
+  "codereview_mas_workflow",
+  "codereview_mas_api",
+  "codereview_mas_worker",
 ]

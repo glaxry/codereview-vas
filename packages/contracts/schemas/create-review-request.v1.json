@@ -1,0 +1,98 @@
+{
+  "$defs": {
+    "Budget": {
+      "additionalProperties": false,
+      "properties": {
+        "max_cost_microusd": {
+          "minimum": 0,
+          "title": "Max Cost Microusd",
+          "type": "integer"
+        },
+        "max_model_tokens": {
+          "minimum": 0,
+          "title": "Max Model Tokens",
+          "type": "integer"
+        },
+        "max_tool_calls": {
+          "minimum": 0,
+          "title": "Max Tool Calls",
+          "type": "integer"
+        },
+        "timeout_seconds": {
+          "exclusiveMinimum": 0,
+          "maximum": 86400,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_model_tokens",
+        "max_tool_calls",
+        "max_cost_microusd",
+        "timeout_seconds"
+      ],
+      "title": "Budget",
+      "type": "object"
+    },
+    "RepositoryId": {
+      "format": "uuid",
+      "title": "RepositoryId",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/create-review-request/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "base_sha": {
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "title": "Base Sha",
+      "type": "string"
+    },
+    "budget": {
+      "$ref": "#/$defs/Budget"
+    },
+    "head_sha": {
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "title": "Head Sha",
+      "type": "string"
+    },
+    "policy_version": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "repository_id": {
+      "$ref": "#/$defs/RepositoryId"
+    },
+    "strategies": {
+      "items": {
+        "maxLength": 256,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "title": "Strategies",
+      "type": "array"
+    },
+    "workflow_version": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Workflow Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "repository_id",
+    "base_sha",
+    "head_sha",
+    "strategies",
+    "policy_version",
+    "workflow_version",
+    "budget"
+  ],
+  "title": "CreateReviewRequest",
+  "type": "object"
+}

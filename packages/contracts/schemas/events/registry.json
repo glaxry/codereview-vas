@@ -1,5 +1,5 @@
 {
-  "registry_version": "1.0.0",
+  "registry_version": "1.1.0",
   "compatibility_mode": "backward",
   "compatibility_fixtures": [
     {
@@ -131,6 +131,81 @@
       "status": "active",
       "examples": ["../../examples/worker-heartbeat-recorded-event.full-valid.json"],
       "migration_notes": "Initial v1 event; no migration required."
+    },
+    {
+      "event_type": "codereview.worker.started.v1",
+      "schema_artifact_version": "1.0.0",
+      "schema": "../worker-started-event.v1.json",
+      "producer_owner": "worker-runtime",
+      "producer_versions": ["worker-runtime@1.0.0"],
+      "consumer_owners": ["scheduler", "projection"],
+      "consumer_versions": ["scheduler@1.0.0", "projection@1.0.0"],
+      "introduced": "2026-06-20",
+      "deprecated": null,
+      "sunset": null,
+      "status": "active",
+      "examples": ["../../examples/worker-started-event.full-valid.json"],
+      "migration_notes": "Additive Phase 1 Worker lifecycle event."
+    },
+    {
+      "event_type": "codereview.worker.completed.v1",
+      "schema_artifact_version": "1.0.0",
+      "schema": "../worker-completed-event.v1.json",
+      "producer_owner": "worker-runtime",
+      "producer_versions": ["worker-runtime@1.0.0"],
+      "consumer_owners": ["scheduler", "projection"],
+      "consumer_versions": ["scheduler@1.0.0", "projection@1.0.0"],
+      "introduced": "2026-06-20",
+      "deprecated": null,
+      "sunset": null,
+      "status": "active",
+      "examples": ["../../examples/worker-completed-event.full-valid.json"],
+      "migration_notes": "Additive Phase 1 Worker lifecycle event."
+    },
+    {
+      "event_type": "codereview.worker.partially-completed.v1",
+      "schema_artifact_version": "1.0.0",
+      "schema": "../worker-partially-completed-event.v1.json",
+      "producer_owner": "worker-runtime",
+      "producer_versions": ["worker-runtime@1.0.0"],
+      "consumer_owners": ["scheduler", "projection"],
+      "consumer_versions": ["scheduler@1.0.0", "projection@1.0.0"],
+      "introduced": "2026-06-20",
+      "deprecated": null,
+      "sunset": null,
+      "status": "active",
+      "examples": ["../../examples/worker-partially-completed-event.full-valid.json"],
+      "migration_notes": "Additive Phase 1 Worker lifecycle event for bounded partial results."
+    },
+    {
+      "event_type": "codereview.worker.failed.v1",
+      "schema_artifact_version": "1.0.0",
+      "schema": "../worker-failed-event.v1.json",
+      "producer_owner": "worker-runtime",
+      "producer_versions": ["worker-runtime@1.0.0"],
+      "consumer_owners": ["scheduler", "projection"],
+      "consumer_versions": ["scheduler@1.0.0", "projection@1.0.0"],
+      "introduced": "2026-06-20",
+      "deprecated": null,
+      "sunset": null,
+      "status": "active",
+      "examples": ["../../examples/worker-failed-event.full-valid.json"],
+      "migration_notes": "Additive Phase 1 Worker lifecycle event with typed retry advice."
+    },
+    {
+      "event_type": "codereview.worker.cancelled.v1",
+      "schema_artifact_version": "1.0.0",
+      "schema": "../worker-cancelled-event.v1.json",
+      "producer_owner": "worker-runtime",
+      "producer_versions": ["worker-runtime@1.0.0"],
+      "consumer_owners": ["scheduler", "projection"],
+      "consumer_versions": ["scheduler@1.0.0", "projection@1.0.0"],
+      "introduced": "2026-06-20",
+      "deprecated": null,
+      "sunset": null,
+      "status": "active",
+      "examples": ["../../examples/worker-cancelled-event.full-valid.json"],
+      "migration_notes": "Additive Phase 1 Worker lifecycle event."
     }
   ]
 }

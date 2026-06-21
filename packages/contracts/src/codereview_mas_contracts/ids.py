@@ -85,3 +85,23 @@ class ModelInvocationId(Uuid4Id):
 
 class ToolInvocationId(Uuid4Id):
     pass
+
+
+class ContextPackId(Uuid4Id):
+    pass
+
+
+class HypothesisId(Uuid4Id):
+    pass
+
+
+class JudgementId(Uuid4Id):
+    pass
+
+
+class ReportId(Uuid4Id):
+    pass
+
+
+class WorkerRunId(Uuid4Id):
+    pass

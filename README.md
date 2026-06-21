@@ -2,9 +2,13 @@
 
 面向 Pull Request 的证据驱动、多智能体代码审查与自动修复系统。
 
-当前仓库完成 Phase 0 工程地基：版本化契约、PostgreSQL/Alembic、事件兼容与
-确定性回放、Prompt manifest，以及不调用付费模型的离线评测 smoke。业务
-Worker、自动 Patch、前端、完整沙箱和生产部署不在本阶段。
+当前仓库完成 Phase 1 Python PR 增量审查最小切片：安全 Git diff、Python
+AST/Tree-sitter 变更符号、预算化 Context Pack、fake-provider Review
+hypothesis、确定性 Issue Judge、不可变 JSON/Markdown report、FastAPI/OpenAPI
+与可续传 SSE。严格 Phase 1 层另包含六类 Worker 契约、拒绝执行的
+Patch/Verification stub、鉴权/限流、签名 Webhook、Python/TypeScript 客户端和
+digest-pinned 非 root 容器基线。自动 Patch、仓库代码执行、前端和生产部署不在
+本阶段。
 
 ## 环境要求
 
@@ -32,7 +36,18 @@ docker compose -f deploy/docker/compose.phase0.yml up -d --wait postgres
 
 ```powershell
 python -m uv run python -m tools.phase_gate
+python -m uv run python -m tools.phase1_gate
 ```
+
+严格 D05 验收必须在 Linux rootless Docker daemon 上额外执行：
+
+```bash
+python -m tools.check_sandbox_baseline --runtime --require-rootless-engine
+python -m tools.generate_sandbox_attestations
+```
+
+第二条命令生成 SPDX SBOM、Trivy 扫描、镜像 digest 和已验签的 Cosign
+bundle 到 `.artifacts/sandbox/phase1/`。本地临时私钥不会被保留或提交。
 
 常用分项检查：
 
@@ -45,6 +60,7 @@ python -m uv run pytest tests/contract -q
 python -m uv run pytest tests/integration -q
 python -m uv run pytest tests/security -q
 python -m uv run python -m evals.runner --suite smoke
+python -m uv run python -m evals.runner --suite phase1-smoke
 ```
 
 ## 包边界
@@ -53,11 +69,16 @@ python -m uv run python -m evals.runner --suite smoke
 - `packages/persistence`：SQLAlchemy 元数据和 PostgreSQL 连接边界。
 - `packages/events`：兼容性、事件存储和投影回放。
 - `packages/model_gateway`：Phase 0 仅包含 Prompt manifest 校验。
+- `packages/artifacts`：本地不可变内容寻址 Artifact Store。
+- `packages/code_intelligence`：安全 Git 接入和 Python 增量分析。
+- `packages/workflow`：幂等 Review/Judge/Report 垂直切片。
+- `apps/api`：不执行仓库代码的 FastAPI 控制面和 OpenAPI。
+- `apps/worker`：独立 Worker lifecycle、幂等和 Artifact-before-event 边界。
 - `evals`：确定性离线评测，不导入 Worker 或模型 SDK。
 
 依赖方向是 `contracts <- persistence <- events`，以及
-`contracts <- model_gateway`。迁移可以读取 persistence 元数据；核心包不得
-依赖未来的 `apps/`。
+`contracts <- model_gateway/code_intelligence/artifacts <- workflow`。API 只依赖
+contracts；迁移可以读取 persistence 元数据，核心包不得依赖 `apps/`。
 
 ## 文档
 
@@ -66,6 +87,8 @@ python -m uv run python -m evals.runner --suite smoke
 - [Phase 0 实施计划](PLANS.md)
 - [Phase 0 架构决策](docs/decisions/0001-phase0-foundation.md)
 - [Phase 0 验证记录](docs/engineering/00-roadmap/phase0-validation-record.md)
+- [Phase 1 Worker 契约](docs/engineering/04-workers/overview.md)
+- [Phase 1 API/OpenAPI](docs/engineering/07-api/openapi.md)
 - [智能体协作约定](AGENTS.md)
 
 工程契约文档位于 `docs/engineering/`，架构决策位于 `docs/decisions/`，运行

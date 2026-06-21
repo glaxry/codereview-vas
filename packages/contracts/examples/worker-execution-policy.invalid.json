@@ -1,0 +1,35 @@
+{
+  "allowed_network_hosts": [],
+  "allowed_tools": [
+    "git",
+    "python-ast",
+    "tree-sitter-python"
+  ],
+  "call_timeout_seconds": 120,
+  "execute_repository_code": false,
+  "heartbeat_timeout_seconds": 30,
+  "max_attempts": 2,
+  "model_access": false,
+  "network_access": "deny",
+  "repository_access": "read_only",
+  "retry_rules": [
+    {
+      "error_code": "WORKER_TOOL_FAILURE",
+      "initial_backoff_seconds": 1,
+      "max_attempts": 2,
+      "max_backoff_seconds": 10,
+      "retryable": true
+    },
+    {
+      "error_code": "WORKER_POLICY_DENIED",
+      "initial_backoff_seconds": 0,
+      "max_attempts": 1,
+      "max_backoff_seconds": 0,
+      "retryable": false
+    }
+  ],
+  "unexpected_phase0_field": true,
+  "worker": "change_intelligence",
+  "workspace_write": false,
+  "write_long_term_memory": false
+}

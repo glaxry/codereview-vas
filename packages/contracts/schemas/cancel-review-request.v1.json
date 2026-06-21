@@ -1,0 +1,18 @@
+{
+  "$id": "https://schemas.codereview-mas.dev/contracts/cancel-review-request/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "reason": {
+      "maxLength": 2048,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reason"
+  ],
+  "title": "CancelReviewRequest",
+  "type": "object"
+}

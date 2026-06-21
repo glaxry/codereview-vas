@@ -1,0 +1,363 @@
+{
+  "$defs": {
+    "ArtifactId": {
+      "format": "uuid",
+      "title": "ArtifactId",
+      "type": "string"
+    },
+    "ArtifactKind": {
+      "enum": [
+        "code_snapshot",
+        "context_pack",
+        "tool_output",
+        "patch",
+        "verification",
+        "report"
+      ],
+      "title": "ArtifactKind",
+      "type": "string"
+    },
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/ArtifactId"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ArtifactKind"
+        },
+        "media_type": {
+          "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$",
+          "title": "Media Type",
+          "type": "string"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/TenantId"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "artifact_id",
+        "kind",
+        "content_hash",
+        "media_type",
+        "size_bytes",
+        "sensitivity"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "ContextBudget": {
+      "additionalProperties": false,
+      "properties": {
+        "max_bytes": {
+          "exclusiveMinimum": 0,
+          "maximum": 10000000,
+          "title": "Max Bytes",
+          "type": "integer"
+        },
+        "max_estimated_tokens": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000000,
+          "title": "Max Estimated Tokens",
+          "type": "integer"
+        },
+        "max_graph_depth": {
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Max Graph Depth",
+          "type": "integer"
+        },
+        "max_items": {
+          "exclusiveMinimum": 0,
+          "maximum": 4096,
+          "title": "Max Items",
+          "type": "integer"
+        },
+        "max_symbols": {
+          "exclusiveMinimum": 0,
+          "maximum": 4096,
+          "title": "Max Symbols",
+          "type": "integer"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "used_bytes": {
+          "minimum": 0,
+          "title": "Used Bytes",
+          "type": "integer"
+        },
+        "used_estimated_tokens": {
+          "minimum": 0,
+          "title": "Used Estimated Tokens",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_items",
+        "max_symbols",
+        "max_graph_depth",
+        "max_bytes",
+        "max_estimated_tokens",
+        "used_bytes",
+        "used_estimated_tokens",
+        "truncated"
+      ],
+      "title": "ContextBudget",
+      "type": "object"
+    },
+    "ContextItem": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "line_end": {
+          "minimum": 1,
+          "title": "Line End",
+          "type": "integer"
+        },
+        "line_start": {
+          "minimum": 1,
+          "title": "Line Start",
+          "type": "integer"
+        },
+        "path": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "relation": {
+          "$ref": "#/$defs/ContextRelation"
+        },
+        "retrieval_score": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Retrieval Score",
+          "type": "number"
+        },
+        "symbol": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Symbol"
+        },
+        "trust": {
+          "$ref": "#/$defs/TrustLabel"
+        }
+      },
+      "required": [
+        "artifact",
+        "path",
+        "line_start",
+        "line_end",
+        "relation",
+        "retrieval_score",
+        "trust"
+      ],
+      "title": "ContextItem",
+      "type": "object"
+    },
+    "ContextPack": {
+      "additionalProperties": false,
+      "properties": {
+        "base_sha": {
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+          "title": "Base Sha",
+          "type": "string"
+        },
+        "budget": {
+          "$ref": "#/$defs/ContextBudget"
+        },
+        "change_set_artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "context_pack_id": {
+          "$ref": "#/$defs/ContextPackId"
+        },
+        "head_sha": {
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+          "title": "Head Sha",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/ContextItem"
+          },
+          "maxItems": 4096,
+          "title": "Items",
+          "type": "array"
+        },
+        "repository_id": {
+          "$ref": "#/$defs/RepositoryId"
+        },
+        "task": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Task",
+          "type": "string"
+        },
+        "task_id": {
+          "$ref": "#/$defs/TaskId"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/TenantId"
+        }
+      },
+      "required": [
+        "context_pack_id",
+        "tenant_id",
+        "task_id",
+        "repository_id",
+        "base_sha",
+        "head_sha",
+        "task",
+        "items",
+        "budget",
+        "change_set_artifact"
+      ],
+      "title": "ContextPack",
+      "type": "object"
+    },
+    "ContextPackId": {
+      "format": "uuid",
+      "title": "ContextPackId",
+      "type": "string"
+    },
+    "ContextRelation": {
+      "enum": [
+        "changed_hunk",
+        "changed_symbol",
+        "caller",
+        "callee",
+        "reference"
+      ],
+      "title": "ContextRelation",
+      "type": "string"
+    },
+    "PromptContextContent": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        },
+        "line_end": {
+          "minimum": 1,
+          "title": "Line End",
+          "type": "integer"
+        },
+        "line_start": {
+          "minimum": 1,
+          "title": "Line Start",
+          "type": "integer"
+        },
+        "path": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "trust": {
+          "$ref": "#/$defs/TrustLabel"
+        }
+      },
+      "required": [
+        "path",
+        "line_start",
+        "line_end",
+        "content",
+        "trust"
+      ],
+      "title": "PromptContextContent",
+      "type": "object"
+    },
+    "RepositoryId": {
+      "format": "uuid",
+      "title": "RepositoryId",
+      "type": "string"
+    },
+    "Sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "secret"
+      ],
+      "title": "Sensitivity",
+      "type": "string"
+    },
+    "TaskId": {
+      "format": "uuid",
+      "title": "TaskId",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    },
+    "TrustLabel": {
+      "enum": [
+        "trusted_tool_fact",
+        "untrusted_repository_content",
+        "untrusted_user_text"
+      ],
+      "title": "TrustLabel",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/review-prompt-input/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "contents": {
+      "items": {
+        "$ref": "#/$defs/PromptContextContent"
+      },
+      "maxItems": 4096,
+      "title": "Contents",
+      "type": "array"
+    },
+    "context_pack": {
+      "$ref": "#/$defs/ContextPack"
+    },
+    "strategy_id": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Strategy Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "context_pack",
+    "contents",
+    "strategy_id"
+  ],
+  "title": "ReviewPromptInput",
+  "type": "object"
+}

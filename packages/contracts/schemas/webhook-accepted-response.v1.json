@@ -1,0 +1,34 @@
+{
+  "$defs": {
+    "TaskId": {
+      "format": "uuid",
+      "title": "TaskId",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/webhook-accepted-response/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "delivery_id": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Delivery Id",
+      "type": "string"
+    },
+    "duplicate": {
+      "title": "Duplicate",
+      "type": "boolean"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    }
+  },
+  "required": [
+    "delivery_id",
+    "task_id",
+    "duplicate"
+  ],
+  "title": "WebhookAcceptedResponse",
+  "type": "object"
+}

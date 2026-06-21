@@ -1,0 +1,15 @@
+{
+  "cap_drop": ["ALL"],
+  "cpu_count": 1.0,
+  "memory_bytes": 268435456,
+  "network": "none",
+  "no_new_privileges": true,
+  "pids_limit": 64,
+  "read_only_root": true,
+  "tmpfs": {
+    "/tmp": "rw,noexec,nosuid,size=16m",
+    "/workspace": "rw,noexec,nosuid,size=64m"
+  },
+  "user": "65532:65532",
+  "wall_time_seconds": 60
+}

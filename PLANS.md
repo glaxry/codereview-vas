@@ -517,3 +517,307 @@ unreliable. Create the reviewed Phase 0 baseline commit before Phase 1 work.
 - Maintainer/package owner roles are documented.
 - Phase 1 is not allowed until a reviewed Phase 0 Git baseline is created. No
   commit or push was performed because neither was explicitly authorized.
+
+- 2026-06-20: The reviewed Phase 0 baseline was committed on `main` as
+  `8bbb77c`. The operational Phase 1 hold is cleared.
+
+## Phase 1 — Python PR Review MVP
+
+### Goal
+
+Deliver one offline-capable, replayable vertical slice:
+
+```text
+safe Git diff
+  -> bounded Python change intelligence and Context Pack
+  -> model-generated review hypotheses
+  -> deterministic evidence-aware issue judgement
+  -> immutable JSON and Markdown reports
+```
+
+The API is a control-plane adapter only. Repository access and analysis execute
+through Worker handlers outside the API process. Tests use a fake model
+provider and never read provider credentials from `.env`.
+
+### Constraints and non-goals
+
+- No Patch Synthesis, repository mutation, candidate verification, long-term
+  memory, IDE integration, cross-language adapter or production deployment.
+- No execution of repository code. Python parsing reads source as untrusted
+  data; it does not import repository modules.
+- Repository roots, Git references and file paths are validated before use.
+- Context Packs are source-attributed, trust-labelled and bounded by bytes,
+  items, symbols, graph depth and estimated model tokens.
+- Commands are at-least-once and handlers are idempotent. A committed Artifact
+  always precedes an Event that references it.
+- Production model credentials are not required by the Phase 1 Gate.
+
+### Implementation steps
+
+1. [x] Freeze D04/D06/D07 contracts before handlers.
+   - Add typed Change Intelligence, Review, Issue Judge and Report commands,
+     lifecycle events, Context Pack, hypothesis, judgement, report and API
+     request/response contracts.
+   - Define Worker permissions, deadlines, leases, heartbeat, cancellation,
+     retry matrices and closed error codes in executable policy objects and
+     Worker documents.
+   - Export JSON Schema, Golden JSON, generated TypeScript and OpenAPI without
+     changing existing Phase 0 wire semantics.
+   - Verify:
+     `uv run pytest tests/unit/contracts tests/contract/contracts tests/contract/api -q`
+     `uv run python -m tools.generate_contracts --check`
+
+2. [x] Implement safe Git intake and Python change intelligence.
+   - Validate repository roots against an explicit allowlist; resolve full
+     object IDs; reject revisions, ranges and paths that escape the repository.
+   - Build changed files/hunks, Python AST and Tree-sitter symbols, bounded
+     calls/references and changed-symbol impact expansion.
+   - Materialize a deterministic, source-attributed Context Pack.
+   - Verify:
+     `uv run pytest tests/unit/code_intelligence tests/security/test_repository_access.py -q`
+
+3. [x] Implement immutable local Artifact Store and model gateway.
+   - Store bodies by SHA-256 under a configured data root and return tenant
+     scoped `ArtifactRef`; reject traversal, mutation and hash mismatches.
+   - Add model profiles, per-call budget enforcement, Prompt ID/version
+     resolution, JSON Schema validation, fake provider and redacted invocation
+     metadata.
+   - Verify:
+     `uv run pytest tests/unit/artifacts tests/unit/model_gateway tests/security/test_model_redaction.py -q`
+
+4. [x] Implement idempotent Worker handlers and orchestration slice.
+   - Change Intelligence writes diff/context artifacts; Review writes only
+     hypotheses; Judge publishes only grounded accepted issues; Report writes
+     JSON and Markdown artifacts.
+   - Enforce duplicate command, cancellation, deadline, lease/heartbeat expiry,
+     retry and late-result semantics without duplicate artifacts, issues or
+     events.
+   - Verify:
+     `uv run pytest tests/unit/workers tests/integration/workflow -q`
+
+5. [x] Implement the FastAPI control plane and SSE recovery.
+   - Add create/query/cancel endpoints for tasks, issues and reports plus an SSE
+     event view supporting `Last-Event-ID` and `after`.
+   - Persist idempotency and event cursors; generate checked-in OpenAPI and
+     prove Python/TypeScript client generation compatibility.
+   - The API enqueues commands but cannot open repositories or execute Worker
+     handlers.
+   - Verify:
+     `uv run pytest tests/unit/api tests/integration/api -q`
+     `uv run python -m tools.generate_openapi --check`
+
+6. [x] Add fixed Python PR fixtures and end-to-end regression coverage.
+   - Cover one introduced defect, one no-defect refactor and duplicate delivery.
+   - Assert precise locations/evidence in the defect report, no blocking false
+     issue for the refactor, deterministic replay and provenance recovery.
+   - Verify:
+     `uv run pytest tests/e2e tests/replay -q`
+     `uv run python -m evals.runner --suite phase1-smoke --check`
+
+7. [x] Complete Docs-as-Code and the Phase 1 Gate.
+   - Update D04 Worker contracts, D06 Prompt specification, D07 OpenAPI,
+     README, Prompt manifest, Golden examples and this validation record.
+   - Run all Phase 0 protections plus Phase 1 API, workflow, replay, fixture,
+     OpenAPI, prompt-injection and secret-leakage checks.
+   - Verify:
+     `uv run python -m tools.phase1_gate`
+     `git diff --check`
+
+### Phase 1 Gate
+
+- [x] Worker producer/consumer Schema and Golden examples pass.
+- [x] Worker permissions, error codes, timeout/retry/lease/cancellation policy
+      are closed and executable.
+- [x] Path traversal, invalid Git references and out-of-root reads are rejected.
+- [x] Context Pack provenance, trust labels and all configured bounds pass.
+- [x] Artifact bodies are immutable and only `ArtifactRef` crosses event and
+      persistence boundaries.
+- [x] Fake model outputs are schema validated; budget exhaustion is
+      `INCONCLUSIVE`; invocation metadata is reconstructable and redacted.
+- [x] Review cannot publish an Issue directly; Judge rejects ungrounded output.
+- [x] Duplicate delivery, cancellation, deadline, heartbeat expiry and late
+      result tests pass without duplicate visible effects.
+- [x] Defect fixture emits a located/evidenced issue and both report formats.
+- [x] No-defect refactor emits no false blocking issue.
+- [x] API idempotency and SSE `Last-Event-ID`/`after` recovery have no gaps or
+      duplicate visible events.
+- [x] Checked-in OpenAPI and generated contract artifacts have no drift.
+- [x] Prompt/model/tool/policy/workflow/commit provenance is reconstructable.
+- [x] Format, lint, strict mypy, unit, contract, integration, API, replay,
+      security and Phase 1 eval smoke all pass.
+
+### Expected commit split
+
+1. `docs: add executable Phase 1 delivery plan and worker boundaries`
+2. `feat(contracts): add Phase 1 worker context review and report schemas`
+3. `feat(code-intelligence): add safe git diff and bounded Python context`
+4. `feat(artifacts): add immutable local content-addressed storage`
+5. `feat(model-gateway): add profiles budgets validation and fake provider`
+6. `feat(workflow): add idempotent review judge and report vertical slice`
+7. `feat(api): add review control plane OpenAPI and resumable SSE`
+8. `test: add fixed Python PR fixtures replay and Phase 1 gate`
+
+### Risks and mitigations
+
+| Risk | Mitigation | Owner |
+| --- | --- | --- |
+| Repository content becomes an instruction | Trust-labelled Prompt sections; injection regression; no direct tool execution from model output | Review owner |
+| Dynamic Python calls are over-resolved | Record `resolution_method` and confidence; cap expansion; do not claim complete call graphs | Code Intelligence owner |
+| API accidentally becomes an execution plane | Dependency boundary test prohibits Git/code-intelligence/Worker imports from `apps/api` | API owner |
+| Duplicate or late Worker results create visible duplicates | Stable idempotency keys, artifact content hashes, event uniqueness and terminal-state checks | Workflow owner |
+| Local object paths expose other tenants | Tenant-scoped metadata, opaque IDs, resolved-root checks and no public raw path API | Artifact owner |
+| Real credentials leak into tests or traces | Fake provider only in Gate; `.env` ignored; redaction and high-confidence secret scans | Model Gateway owner |
+
+### Phase 1 validation results
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `uv run ruff format --check .` | Passed | 95 files formatted |
+| `uv run ruff check .` | Passed | No lint findings |
+| `uv run mypy .` | Passed | 95 source files, strict mode |
+| `uv run pytest tests/unit -q` | Passed | 41 tests |
+| `uv run pytest tests/contract -q` | Passed | 66 tests |
+| `uv run pytest tests/integration -q` | Passed | 18 tests including PostgreSQL/API/workflow |
+| `uv run pytest tests/e2e -q` | Passed | Defect PR through API report |
+| `uv run pytest tests/replay -q` | Passed | Duplicate-safe deterministic replay |
+| `uv run pytest tests/security -q` | Passed | 13 tests |
+| `uv run python -m tools.generate_contracts --check` | Passed | Schema/Golden drift-free |
+| `uv run python -m tools.generate_openapi --check` | Passed | OpenAPI drift-free |
+| `npm run openapi:check` | Passed | Generated TypeScript client drift-free |
+| `uv run python -m tools.check_event_compatibility` | Passed | Phase 0/1 registry complete |
+| `uv run python -m evals.runner --suite phase1-smoke` | Passed | Offline fake-provider baseline reproduced |
+| `uv run alembic check` | Passed | No metadata drift; head `20260620_0001` |
+| `uv run python -m tools.phase1_gate` | Passed | Complete Phase 1 Gate |
+
+### Phase 1 verdict
+
+**PASS for the explicitly scoped no-execution Python review MVP.** The fixed
+defect PR produces an accepted, located and evidenced Issue plus JSON/Markdown
+reports. The no-defect refactor produces no Issue. Duplicate commands and SSE
+resume produce no duplicate visible effects. No real model provider or API key
+was used.
+
+The full D05 sandbox deployment described by the broader engineering document
+remains intentionally deferred because this slice never executes repository
+code and the task explicitly excludes a complete sandbox. ADR-0002 preserves
+that boundary. Phase 2 is not started or authorized.
+
+### Phase 1 acceptance audit — 2026-06-20
+
+This audit accepted no new feature scope and did not implement Patch. It fixed
+one bounded-context defect without changing a public contract: Context sources
+are now capped before Artifact writes, and `max_graph_depth=0` suppresses impact
+expansion.
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `uv run python -m tools.phase1_gate` | Passed | 41 unit, 66 contract, 18 integration, 1 E2E, 1 replay and 13 security tests |
+| `uv run pytest -q -vv tests/e2e/test_phase1_review.py tests/integration/workflow/test_review_slice.py tests/unit/workflow/test_control.py tests/integration/api/test_api.py` | Passed | 9 defect/refactor/duplicate/cancel/deadline/lease/SSE scenarios |
+| `uv run pytest -q -vv tests/unit/workflow/test_policies.py tests/unit/artifacts tests/unit/code_intelligence tests/unit/model_gateway tests/contract/contracts/test_phase1_contracts.py tests/security/test_model_redaction.py tests/security/test_boundaries.py tests/security/test_repository_access.py` | Passed | 23 permission, Artifact, budget, trust-boundary and redaction checks before the added budget regression |
+| `uv run python -m tools.generate_contracts --check` | Passed | JSON Schema and Golden files have no drift |
+| `uv run python -m tools.generate_openapi --check` | Passed | OpenAPI has no drift |
+| `npm run openapi:check` | Passed | Generated TypeScript client has no drift |
+| `uv run python -m tools.validate_prompt_manifest` | Passed | Prompt manifest and template hashes are valid |
+| `git diff --check` | Passed | No whitespace errors; Git reports expected Windows line-ending warnings |
+
+Acceptance result against the accepted ADR-0002 scoped slice is **PASS**.
+Acceptance against the unmodified v2.1 D04-D07 Phase 1 exit gate is **FAIL**:
+
+- D04 defines six independently deployable Workers. The accepted slice has
+  four read-only logical Workers, no `apps/worker` runtime, and does not emit
+  Worker lifecycle events from independently deployable consumers. Patch and
+  Verification are intentionally excluded by this task.
+- D05 requires a rootless Docker baseline and sandbox supply-chain evidence;
+  `deploy/sandbox` is absent. ADR-0002 defers this while repository code is not
+  executed, but it remains a prerequisite before Phase 2 execution work.
+- D06 Prompt ID/version, trust sections, Schema and offline regression pass,
+  but stable A/B assignment, retained-template replay and a dedicated prompt
+  injection behavior fixture are not implemented.
+- D07 create/query/cancel/report/SSE and TypeScript generation pass. Retry,
+  approve/reject, Artifact download, Webhook signature/replay/order, auth/RBAC,
+  rate limiting, audit, readiness/version endpoints and Python client
+  generation are absent.
+- The normal E2E path persists report Artifacts before the completed event, but
+  `ReviewControlStore.publish_report` cannot verify that arbitrary supplied
+  `ArtifactRef` values exist in the Artifact Store. Enforcing that invariant
+  requires an approved persistence/event boundary decision.
+- Invocation metadata is hash-only and secret scans pass. There is no OTel
+  Trace pipeline, so end-to-end Trace redaction is not yet independently
+  demonstrated.
+
+**Phase 2 entry: BLOCKED.** Resolve or formally re-scope the D04-D07 gaps and
+establish D05 before authorizing any repository-code execution or Patch work.
+
+## Phase 1 strict-gate completion
+
+### Goal and constraints
+
+Close the v2.1 D04-D07 acceptance gaps reported by the 2026-06-20 audit while
+remaining in Phase 1. Patch/Verification receive contracts and deny-by-default
+runtime stubs only; no Patch generation, repository mutation or repository-code
+execution is authorized. Existing user changes and the passing read-only review
+slice remain intact.
+
+### Completion steps
+
+1. [x] Record the strict Phase 1 boundary decision.
+   - Add an ADR covering six Worker kinds, deny-by-default Patch/Verification
+     stubs, Artifact-before-event verification and the API security surface.
+   - Verify: `npm run docs:check`.
+2. [x] Complete D04 six-Worker contracts and runtime lifecycle skeleton.
+   - Add Patch Synthesis and Verification command contracts without handlers
+     that modify or execute repository code.
+   - Add an independently importable Worker runtime that emits Started,
+     Completed, Failed and Cancelled events only after validating referenced
+     Artifacts, with duplicate-command and late-result protection.
+   - Verify: `uv run pytest tests/unit/workers tests/contract/workers -q`.
+3. [x] Establish the D05 rootless-container baseline.
+   - Add pinned non-root Python image definitions, read-only filesystem,
+     capability/network/resource restrictions, SBOM/scan/signing metadata
+     contract and Windows/Linux validation scripts.
+   - Run static policy tests and the strongest Docker Desktop isolation checks
+     available locally. Do not claim daemon-level rootless mode when the engine
+     does not expose it.
+   - Verify: `uv run pytest tests/security/test_sandbox_baseline.py -q`,
+     `python -m tools.check_sandbox_baseline --runtime --require-rootless-engine`
+     and `python -m tools.generate_sandbox_attestations` on Linux rootless Docker.
+   - Result: an independent WSL2 Ubuntu 24.04 rootless Docker 29.6.0 daemon
+     advertises `rootless`; UID, read-only root, network, capability,
+     no-new-privileges, memory, CPU, PID, workspace disk and wall-time checks
+     pass. Syft/Trivy/Cosign evidence is generated below `.artifacts` and the
+     disposable local private key is not retained.
+4. [x] Complete D06 lifecycle and injection regression.
+   - Add deterministic task-stable Prompt assignment, retained-template
+     resolution and hostile repository/PR content fixtures proving that model
+     output cannot invoke tools or directly publish Issues.
+   - Verify: `uv run pytest tests/unit/model_gateway tests/security/prompt -q`.
+5. [x] Complete the D07 control-plane security and integration surface.
+   - Add retry/approve/reject, authorized Artifact download, signed Webhook
+     ingestion with delivery deduplication, authentication/RBAC, local rate
+     limiting/audit, readiness/version endpoints and retention-aware SSE.
+   - Generate and drift-check both Python and TypeScript clients.
+   - Verify: `uv run pytest tests/contract/api tests/integration/api -q` and
+     `uv run python -m tools.generate_openapi_clients --check`.
+6. [x] Enforce Artifact-before-event and rerun the strict Phase 1 Gate.
+   - Require Artifact existence/integrity before report or Worker success event
+     publication; add forged/missing reference tests and Trace redaction checks.
+   - Extend the canonical Gate with D04-D07 and sandbox baseline checks, update
+     README/Worker/API/runbook documentation and record actual results here.
+   - Verify: `uv run python -m tools.phase1_gate` and `git diff --check`.
+
+### Strict-gate completion results
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `uv run python -m tools.phase1_gate` | Passed | 106 formatted/typed files; 46 unit, 73 contract, 20 integration, 1 E2E, 1 replay and 17 security tests |
+| `uv run python -m tools.check_openapi_python_client` | Passed | Regenerated Python client matches checked-in output |
+| `npm run openapi:check` | Passed | Regenerated TypeScript client matches checked-in output |
+| `uv run python -m tools.check_sandbox_baseline --runtime` | Passed | UID 65532, deny-network, read-only root, no capabilities, no-new-privileges and resource limits |
+| `python -m tools.check_sandbox_baseline --runtime --require-rootless-engine` on WSL2 Ubuntu | Passed | Docker 29.6.0 advertises rootless; all deny-by-default runtime/resource assertions pass |
+| `python -m tools.generate_sandbox_attestations` on WSL2 Ubuntu | Passed | SPDX SBOM, zero fixed HIGH/CRITICAL findings, image digest and verified Cosign bundle generated |
+
+D04-D07 and Artifact-before-event are complete for the no-execution Phase 1
+boundary. The canonical Gate and the separate Linux rootless D05 supply-chain
+Gate are green; no Patch functionality was implemented. **Phase 1: PASS.**
+Phase 2 entry is now permitted, but Phase 2 has not been started and requires
+its own scoped plan before repository-code execution or Patch behavior is added.

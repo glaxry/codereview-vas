@@ -1,0 +1,63 @@
+{
+  "attempt": 1,
+  "budget": {
+    "max_cost_microusd": 100000,
+    "max_model_tokens": 8000,
+    "max_tool_calls": 16,
+    "timeout_seconds": 300
+  },
+  "command_id": "00000000-0000-4000-8000-00000000004b",
+  "data": {
+    "accepted_issue": {
+      "artifact_id": "00000000-0000-4000-8000-000000000004",
+      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "tool_output",
+      "media_type": "application/json",
+      "sensitivity": "internal",
+      "size_bytes": 128,
+      "tenant_id": "00000000-0000-4000-8000-000000000001"
+    },
+    "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "command_type": "synthesize_patch",
+    "context_pack": {
+      "artifact_id": "00000000-0000-4000-8000-000000000040",
+      "content_hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "kind": "context_pack",
+      "media_type": "application/json",
+      "sensitivity": "confidential",
+      "size_bytes": 512,
+      "tenant_id": "00000000-0000-4000-8000-000000000001"
+    },
+    "input_artifact_refs": [
+      {
+        "artifact_id": "00000000-0000-4000-8000-000000000004",
+        "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "tool_output",
+        "media_type": "application/json",
+        "sensitivity": "internal",
+        "size_bytes": 128,
+        "tenant_id": "00000000-0000-4000-8000-000000000001"
+      },
+      {
+        "artifact_id": "00000000-0000-4000-8000-000000000040",
+        "content_hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "kind": "context_pack",
+        "media_type": "application/json",
+        "sensitivity": "confidential",
+        "size_bytes": 512,
+        "tenant_id": "00000000-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "deadline": "2026-06-20T08:05:00Z",
+  "idempotency_key": "phase1:patch-contract-only:fixture",
+  "lease_seconds": 30,
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "trace_context": {
+    "traceparent": "00-11111111111111111111111111111111-2222222222222222-01",
+    "tracestate": null
+  },
+  "unexpected_phase0_field": true,
+  "workflow_version": "review-workflow-1"
+}

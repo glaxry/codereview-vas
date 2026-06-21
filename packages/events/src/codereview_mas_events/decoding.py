@@ -1,6 +1,7 @@
 """Versioned tolerant event decoding for additive optional fields."""
 
 from collections.abc import Mapping
+from typing import cast
 
 from codereview_mas_contracts.enums import EventType
 from codereview_mas_contracts.messages import (
@@ -22,7 +23,22 @@ from codereview_mas_contracts.messages import (
     WorkerHeartbeatRecordedData,
     WorkerHeartbeatRecordedEvent,
 )
+from codereview_mas_contracts.worker_messages import (
+    Phase1WorkerEvent,
+    WorkerCancelledData,
+    WorkerCancelledEvent,
+    WorkerCompletedData,
+    WorkerCompletedEvent,
+    WorkerFailedData,
+    WorkerFailedEvent,
+    WorkerPartiallyCompletedData,
+    WorkerPartiallyCompletedEvent,
+    WorkerStartedData,
+    WorkerStartedEvent,
+)
 from pydantic import BaseModel
+
+ReviewEvent = Phase0Event | Phase1WorkerEvent
 
 EventModel = type[BaseModel]
 PayloadModel = type[BaseModel]
@@ -42,10 +58,18 @@ _EVENT_MODELS: Mapping[EventType, tuple[EventModel, PayloadModel]] = {
         WorkerHeartbeatRecordedEvent,
         WorkerHeartbeatRecordedData,
     ),
+    EventType.WORKER_STARTED_V1: (WorkerStartedEvent, WorkerStartedData),
+    EventType.WORKER_COMPLETED_V1: (WorkerCompletedEvent, WorkerCompletedData),
+    EventType.WORKER_PARTIALLY_COMPLETED_V1: (
+        WorkerPartiallyCompletedEvent,
+        WorkerPartiallyCompletedData,
+    ),
+    EventType.WORKER_FAILED_V1: (WorkerFailedEvent, WorkerFailedData),
+    EventType.WORKER_CANCELLED_V1: (WorkerCancelledEvent, WorkerCancelledData),
 }
 
 
-def decode_event(payload: Mapping[str, object]) -> Phase0Event:
+def decode_event(payload: Mapping[str, object]) -> ReviewEvent:
     raw_event_type = payload.get("event_type")
     if not isinstance(raw_event_type, str):
         raise ValueError("event_type must be a string")
@@ -57,4 +81,4 @@ def decode_event(payload: Mapping[str, object]) -> Phase0Event:
         cleaned["data"] = {
             name: raw_data[name] for name in payload_model.model_fields if name in raw_data
         }
-    return event_model.model_validate(cleaned)  # type: ignore[return-value]
+    return cast(ReviewEvent, event_model.model_validate(cleaned))

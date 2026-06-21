@@ -1,0 +1,11 @@
+{
+  "base_image": "python:3.14.4-slim@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727",
+  "security_update_policy": "Apply available Debian security updates during the immutable release build; reject remaining fixed HIGH/CRITICAL findings",
+  "required_attestations": ["sbom-spdx-json", "vulnerability-scan", "signature"],
+  "attestation_command": "python -m tools.generate_sandbox_attestations",
+  "local_signature_mode": "ephemeral-key-with-retained-public-verification-material-for-the-generated-run-only",
+  "release_signature_mode": "CI-managed Cosign key or workload identity",
+  "production_runtime": "gvisor-runsc",
+  "production_runtime_required": true,
+  "warm_pool_reuse_writable_layer": false
+}

@@ -1,0 +1,8 @@
+class_overrides: {}
+docstrings_on_attributes: true
+generate_all_tags: false
+literal_enums: true
+package_name_override: codereview_mas_api_client
+post_hooks: []
+project_name_override: codereview-mas-api-client
+use_path_prefixes_for_title_model_names: true

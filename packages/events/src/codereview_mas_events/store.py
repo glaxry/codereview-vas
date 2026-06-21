@@ -1,11 +1,12 @@
 """Transactional append-only event store and outbox writes."""
 
-from codereview_mas_contracts.messages import Phase0Event
 from codereview_mas_persistence.schema import event_outbox, review_tasks, task_events
 from sqlalchemy import Connection, insert, select, update
 
+from codereview_mas_events.decoding import ReviewEvent
 
-def append_event(connection: Connection, event: Phase0Event) -> bool:
+
+def append_event(connection: Connection, event: ReviewEvent) -> bool:
     """Append once and enqueue the same event in the transactional outbox.
 
     Returns False for an identical duplicate. Reusing an event ID with different

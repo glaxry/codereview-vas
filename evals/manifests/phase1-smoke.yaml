@@ -1,0 +1,17 @@
+suite_id: phase1-smoke
+version: 1.0.0
+dataset: evals/datasets/phase0-golden-v1.jsonl
+expected: evals/expected/phase0-expected-v1.jsonl
+predictions: evals/expected/phase0-fixture-predictions-v1.jsonl
+baseline_report: evals/reports/phase1-smoke-baseline.json
+random_seed: 20260620
+status: active
+provenance:
+  prompt_id: review.correctness.python
+  prompt_version: 1.0.0
+  model_name: fake-structured-reviewer
+  model_profile: review-fast-fixture
+  policy_version: phase1-policy-1
+  toolchain_version: phase1-runner-1.0.0
+  model_cost_microusd: 0
+  model_latency_ms: 0

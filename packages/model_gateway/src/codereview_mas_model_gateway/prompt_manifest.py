@@ -45,6 +45,26 @@ class PromptManifest(StrictModel):
     manifest_version: SemVer
     prompts: tuple[PromptEntry, ...] = Field(min_length=1)
 
+    def resolve(self, prompt_id: str, version: str) -> PromptEntry:
+        for entry in self.prompts:
+            if entry.prompt_id == prompt_id and entry.version == version:
+                return entry
+        raise LookupError(f"retained Prompt not found: {prompt_id}@{version}")
+
+    def assign_active(self, prompt_id: str, task_key: str) -> PromptEntry:
+        """Choose an active compatible version by stable task hash."""
+
+        candidates = tuple(
+            entry
+            for entry in self.prompts
+            if entry.prompt_id == prompt_id and entry.status is PromptStatus.ACTIVE
+        )
+        if not candidates:
+            raise LookupError(f"no active Prompt: {prompt_id}")
+        ordered = tuple(sorted(candidates, key=lambda item: item.version))
+        bucket = int.from_bytes(hashlib.sha256(task_key.encode()).digest()[:8]) % len(ordered)
+        return ordered[bucket]
+
 
 def load_prompt_manifest(path: Path) -> PromptManifest:
     payload = cast(object, yaml.safe_load(path.read_text(encoding="utf-8")))

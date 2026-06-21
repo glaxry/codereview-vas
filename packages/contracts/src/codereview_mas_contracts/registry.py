@@ -1,7 +1,21 @@
-"""Canonical list of top-level Phase 0 contract models."""
+"""Canonical list of top-level versioned contract models."""
 
 from pydantic import BaseModel
 
+from .api import (
+    CancelReviewRequest,
+    CreateReviewRequest,
+    EventCursor,
+    IssueListResponse,
+    PatchListResponse,
+    ReportResponse,
+    ReviewAcceptedResponse,
+    ReviewActionRequest,
+    ReviewTaskResponse,
+    VerificationListResponse,
+    VersionResponse,
+    WebhookAcceptedResponse,
+)
 from .common import ArtifactRef
 from .domain import (
     CheckResult,
@@ -28,7 +42,31 @@ from .messages import (
     TaskWaitingApprovalEvent,
     WorkerHeartbeatRecordedEvent,
 )
+from .phase1 import (
+    ChangeSet,
+    ContextPack,
+    IssueJudgement,
+    IssueJudgementBatch,
+    ReviewHypothesis,
+    ReviewHypothesisBatch,
+    ReviewPromptInput,
+    ReviewReport,
+)
 from .projection import ReviewTaskProjection
+from .worker_messages import (
+    AnalyzeChangesCommand,
+    BuildReportCommand,
+    JudgeIssuesCommand,
+    ReviewContextCommand,
+    SynthesizePatchCommand,
+    VerifyPatchCommand,
+    WorkerCancelledEvent,
+    WorkerCompletedEvent,
+    WorkerExecutionPolicy,
+    WorkerFailedEvent,
+    WorkerPartiallyCompletedEvent,
+    WorkerStartedEvent,
+)
 
 CONTRACT_MODELS: tuple[type[BaseModel], ...] = (
     ArtifactRef,
@@ -54,6 +92,38 @@ CONTRACT_MODELS: tuple[type[BaseModel], ...] = (
     TaskCancelledEvent,
     WorkerHeartbeatRecordedEvent,
     ReviewTaskProjection,
+    ChangeSet,
+    ContextPack,
+    ReviewHypothesis,
+    ReviewHypothesisBatch,
+    ReviewPromptInput,
+    IssueJudgement,
+    IssueJudgementBatch,
+    ReviewReport,
+    WorkerExecutionPolicy,
+    AnalyzeChangesCommand,
+    ReviewContextCommand,
+    JudgeIssuesCommand,
+    SynthesizePatchCommand,
+    VerifyPatchCommand,
+    BuildReportCommand,
+    WorkerStartedEvent,
+    WorkerCompletedEvent,
+    WorkerPartiallyCompletedEvent,
+    WorkerFailedEvent,
+    WorkerCancelledEvent,
+    CreateReviewRequest,
+    ReviewAcceptedResponse,
+    ReviewTaskResponse,
+    IssueListResponse,
+    PatchListResponse,
+    ReportResponse,
+    CancelReviewRequest,
+    EventCursor,
+    ReviewActionRequest,
+    WebhookAcceptedResponse,
+    VersionResponse,
+    VerificationListResponse,
 )
 
 

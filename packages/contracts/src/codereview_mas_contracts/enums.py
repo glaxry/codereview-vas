@@ -19,6 +19,74 @@ class ArtifactKind(StrEnum):
     REPORT = "report"
 
 
+class WorkerKind(StrEnum):
+    CHANGE_INTELLIGENCE = "change_intelligence"
+    REVIEW = "review"
+    ISSUE_JUDGE = "issue_judge"
+    PATCH_SYNTHESIS = "patch_synthesis"
+    VERIFICATION = "verification"
+    REPORT = "report"
+
+
+class RepositoryAccess(StrEnum):
+    NONE = "none"
+    READ_ONLY = "read_only"
+    ARTIFACT_ONLY = "artifact_only"
+
+
+class NetworkAccess(StrEnum):
+    DENY = "deny"
+    ALLOWLIST = "allowlist"
+
+
+class WorkerErrorCode(StrEnum):
+    INVALID_INPUT = "WORKER_INVALID_INPUT"
+    POLICY_DENIED = "WORKER_POLICY_DENIED"
+    DEADLINE_EXCEEDED = "WORKER_DEADLINE_EXCEEDED"
+    HEARTBEAT_EXPIRED = "WORKER_HEARTBEAT_EXPIRED"
+    CANCELLED = "WORKER_CANCELLED"
+    RESOURCE_EXHAUSTED = "WORKER_RESOURCE_EXHAUSTED"
+    TOOL_FAILURE = "WORKER_TOOL_FAILURE"
+    MODEL_FAILURE = "WORKER_MODEL_FAILURE"
+    OUTPUT_SCHEMA_INVALID = "WORKER_OUTPUT_SCHEMA_INVALID"
+    ARTIFACT_NOT_FOUND = "WORKER_ARTIFACT_NOT_FOUND"
+    LATE_RESULT = "WORKER_LATE_RESULT"
+
+
+class WorkerOutcome(StrEnum):
+    COMPLETED = "completed"
+    PARTIALLY_COMPLETED = "partially_completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+    INCONCLUSIVE = "inconclusive"
+
+
+class TrustLabel(StrEnum):
+    TRUSTED_TOOL_FACT = "trusted_tool_fact"
+    UNTRUSTED_REPOSITORY_CONTENT = "untrusted_repository_content"
+    UNTRUSTED_USER_TEXT = "untrusted_user_text"
+
+
+class ContextRelation(StrEnum):
+    CHANGED_HUNK = "changed_hunk"
+    CHANGED_SYMBOL = "changed_symbol"
+    CALLER = "caller"
+    CALLEE = "callee"
+    REFERENCE = "reference"
+
+
+class ResolutionMethod(StrEnum):
+    PYTHON_AST = "python_ast"
+    TREE_SITTER = "tree_sitter"
+    LEXICAL = "lexical"
+
+
+class JudgementDecision(StrEnum):
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+    INCONCLUSIVE = "inconclusive"
+
+
 class TaskStatus(StrEnum):
     QUEUED = "queued"
     RUNNING = "running"
@@ -132,8 +200,19 @@ class EventType(StrEnum):
     TASK_CANCELLATION_REQUESTED_V1 = "codereview.task.cancellation-requested.v1"
     TASK_CANCELLED_V1 = "codereview.task.cancelled.v1"
     WORKER_HEARTBEAT_RECORDED_V1 = "codereview.worker.heartbeat-recorded.v1"
+    WORKER_STARTED_V1 = "codereview.worker.started.v1"
+    WORKER_COMPLETED_V1 = "codereview.worker.completed.v1"
+    WORKER_PARTIALLY_COMPLETED_V1 = "codereview.worker.partially-completed.v1"
+    WORKER_FAILED_V1 = "codereview.worker.failed.v1"
+    WORKER_CANCELLED_V1 = "codereview.worker.cancelled.v1"
 
 
 class CommandType(StrEnum):
     START_REVIEW = "start_review"
     REQUEST_CANCELLATION = "request_cancellation"
+    ANALYZE_CHANGES = "analyze_changes"
+    REVIEW_CONTEXT = "review_context"
+    JUDGE_ISSUES = "judge_issues"
+    SYNTHESIZE_PATCH = "synthesize_patch"
+    VERIFY_PATCH = "verify_patch"
+    BUILD_REPORT = "build_report"

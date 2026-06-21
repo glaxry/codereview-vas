@@ -1,0 +1,21 @@
+{
+  "json_report": {
+    "artifact_id": "00000000-0000-4000-8000-000000000041",
+    "content_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "kind": "report",
+    "media_type": "application/json",
+    "sensitivity": "internal",
+    "size_bytes": 640,
+    "tenant_id": "00000000-0000-4000-8000-000000000001"
+  },
+  "markdown_report": {
+    "artifact_id": "00000000-0000-4000-8000-000000000042",
+    "content_hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+    "kind": "report",
+    "media_type": "text/markdown",
+    "sensitivity": "internal",
+    "size_bytes": 420,
+    "tenant_id": "00000000-0000-4000-8000-000000000001"
+  },
+  "task_id": "00000000-0000-4000-8000-000000000002"
+}

@@ -1,0 +1,349 @@
+{
+  "$defs": {
+    "ChangedFile": {
+      "additionalProperties": false,
+      "properties": {
+        "content_hash": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content Hash"
+        },
+        "hunks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ChangedHunk"
+          },
+          "maxItems": 256,
+          "title": "Hunks",
+          "type": "array"
+        },
+        "path": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "previous_path": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Previous Path"
+        },
+        "status": {
+          "pattern": "^(added|modified|deleted|renamed)$",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "status"
+      ],
+      "title": "ChangedFile",
+      "type": "object"
+    },
+    "ChangedHunk": {
+      "additionalProperties": false,
+      "properties": {
+        "new_lines": {
+          "minimum": 0,
+          "title": "New Lines",
+          "type": "integer"
+        },
+        "new_start": {
+          "minimum": 0,
+          "title": "New Start",
+          "type": "integer"
+        },
+        "old_lines": {
+          "minimum": 0,
+          "title": "Old Lines",
+          "type": "integer"
+        },
+        "old_start": {
+          "minimum": 0,
+          "title": "Old Start",
+          "type": "integer"
+        },
+        "patch": {
+          "minLength": 1,
+          "title": "Patch",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "old_start",
+        "old_lines",
+        "new_start",
+        "new_lines",
+        "patch"
+      ],
+      "title": "ChangedHunk",
+      "type": "object"
+    },
+    "CodeLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "end_line": {
+          "minimum": 1,
+          "title": "End Line",
+          "type": "integer"
+        },
+        "path": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "start_line": {
+          "minimum": 1,
+          "title": "Start Line",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "start_line",
+        "end_line",
+        "content_hash"
+      ],
+      "title": "CodeLocation",
+      "type": "object"
+    },
+    "ContextRelation": {
+      "enum": [
+        "changed_hunk",
+        "changed_symbol",
+        "caller",
+        "callee",
+        "reference"
+      ],
+      "title": "ContextRelation",
+      "type": "string"
+    },
+    "ImpactEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "relation": {
+          "$ref": "#/$defs/ContextRelation"
+        },
+        "resolution_method": {
+          "$ref": "#/$defs/ResolutionMethod"
+        },
+        "source_symbol": {
+          "minLength": 1,
+          "title": "Source Symbol",
+          "type": "string"
+        },
+        "target_symbol": {
+          "minLength": 1,
+          "title": "Target Symbol",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_symbol",
+        "target_symbol",
+        "relation",
+        "confidence",
+        "resolution_method"
+      ],
+      "title": "ImpactEdge",
+      "type": "object"
+    },
+    "ParsedSymbol": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "pattern": "^(module|class|function|method)$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/$defs/CodeLocation"
+        },
+        "parser": {
+          "$ref": "#/$defs/ResolutionMethod"
+        },
+        "parser_version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+          "title": "Parser Version",
+          "type": "string"
+        },
+        "qualified_name": {
+          "minLength": 1,
+          "title": "Qualified Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "qualified_name",
+        "kind",
+        "location",
+        "parser",
+        "parser_version"
+      ],
+      "title": "ParsedSymbol",
+      "type": "object"
+    },
+    "RepositoryId": {
+      "format": "uuid",
+      "title": "RepositoryId",
+      "type": "string"
+    },
+    "ResolutionMethod": {
+      "enum": [
+        "python_ast",
+        "tree_sitter",
+        "lexical"
+      ],
+      "title": "ResolutionMethod",
+      "type": "string"
+    },
+    "TaskId": {
+      "format": "uuid",
+      "title": "TaskId",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    },
+    "ToolInvocationId": {
+      "format": "uuid",
+      "title": "ToolInvocationId",
+      "type": "string"
+    },
+    "ToolInvocationRef": {
+      "additionalProperties": false,
+      "properties": {
+        "invocation_id": {
+          "$ref": "#/$defs/ToolInvocationId"
+        },
+        "tool_name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Tool Name",
+          "type": "string"
+        },
+        "tool_version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+          "title": "Tool Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "invocation_id",
+        "tool_name",
+        "tool_version"
+      ],
+      "title": "ToolInvocationRef",
+      "type": "object"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/change-set/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "base_sha": {
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "title": "Base Sha",
+      "type": "string"
+    },
+    "changed_symbols": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ParsedSymbol"
+      },
+      "maxItems": 4096,
+      "title": "Changed Symbols",
+      "type": "array"
+    },
+    "files": {
+      "items": {
+        "$ref": "#/$defs/ChangedFile"
+      },
+      "maxItems": 2048,
+      "title": "Files",
+      "type": "array"
+    },
+    "head_sha": {
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "title": "Head Sha",
+      "type": "string"
+    },
+    "impact_edges": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ImpactEdge"
+      },
+      "maxItems": 8192,
+      "title": "Impact Edges",
+      "type": "array"
+    },
+    "repository_id": {
+      "$ref": "#/$defs/RepositoryId"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId"
+    },
+    "tool_invocations": {
+      "items": {
+        "$ref": "#/$defs/ToolInvocationRef"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Tool Invocations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "tenant_id",
+    "task_id",
+    "repository_id",
+    "base_sha",
+    "head_sha",
+    "files",
+    "tool_invocations"
+  ],
+  "title": "ChangeSet",
+  "type": "object"
+}

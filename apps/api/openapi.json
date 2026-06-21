@@ -1,0 +1,2037 @@
+{
+  "components": {
+    "schemas": {
+      "ArtifactId": {
+        "format": "uuid",
+        "title": "ArtifactId",
+        "type": "string"
+      },
+      "ArtifactKind": {
+        "enum": [
+          "code_snapshot",
+          "context_pack",
+          "tool_output",
+          "patch",
+          "verification",
+          "report"
+        ],
+        "title": "ArtifactKind",
+        "type": "string"
+      },
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "$ref": "#/components/schemas/ArtifactId"
+          },
+          "content_hash": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ArtifactKind"
+          },
+          "media_type": {
+            "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$",
+            "title": "Media Type",
+            "type": "string"
+          },
+          "sensitivity": {
+            "$ref": "#/components/schemas/Sensitivity"
+          },
+          "size_bytes": {
+            "minimum": 0.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "tenant_id": {
+            "$ref": "#/components/schemas/TenantId"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "artifact_id",
+          "kind",
+          "content_hash",
+          "media_type",
+          "size_bytes",
+          "sensitivity"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      },
+      "Budget": {
+        "additionalProperties": false,
+        "properties": {
+          "max_cost_microusd": {
+            "minimum": 0.0,
+            "title": "Max Cost Microusd",
+            "type": "integer"
+          },
+          "max_model_tokens": {
+            "minimum": 0.0,
+            "title": "Max Model Tokens",
+            "type": "integer"
+          },
+          "max_tool_calls": {
+            "minimum": 0.0,
+            "title": "Max Tool Calls",
+            "type": "integer"
+          },
+          "timeout_seconds": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 86400.0,
+            "title": "Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "max_model_tokens",
+          "max_tool_calls",
+          "max_cost_microusd",
+          "timeout_seconds"
+        ],
+        "title": "Budget",
+        "type": "object"
+      },
+      "CancelReviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "CancelReviewRequest",
+        "type": "object"
+      },
+      "CandidateId": {
+        "format": "uuid",
+        "title": "CandidateId",
+        "type": "string"
+      },
+      "CheckResult": {
+        "additionalProperties": false,
+        "properties": {
+          "check_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Check Id",
+            "type": "string"
+          },
+          "duration_ms": {
+            "minimum": 0.0,
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          }
+        },
+        "required": [
+          "check_id",
+          "status",
+          "duration_ms"
+        ],
+        "title": "CheckResult",
+        "type": "object"
+      },
+      "CheckStatus": {
+        "enum": [
+          "passed",
+          "failed",
+          "skipped",
+          "error"
+        ],
+        "title": "CheckStatus",
+        "type": "string"
+      },
+      "CodeLocation": {
+        "additionalProperties": false,
+        "properties": {
+          "content_hash": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "end_line": {
+            "minimum": 1.0,
+            "title": "End Line",
+            "type": "integer"
+          },
+          "path": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "start_line": {
+            "minimum": 1.0,
+            "title": "Start Line",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "start_line",
+          "end_line",
+          "content_hash"
+        ],
+        "title": "CodeLocation",
+        "type": "object"
+      },
+      "CoverageDelta": {
+        "additionalProperties": false,
+        "properties": {
+          "diff_branch_coverage": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Diff Branch Coverage",
+            "type": "number"
+          },
+          "diff_line_coverage": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Diff Line Coverage",
+            "type": "number"
+          },
+          "total_coverage_delta": {
+            "maximum": 1.0,
+            "minimum": -1.0,
+            "title": "Total Coverage Delta",
+            "type": "number"
+          }
+        },
+        "required": [
+          "diff_line_coverage",
+          "diff_branch_coverage",
+          "total_coverage_delta"
+        ],
+        "title": "CoverageDelta",
+        "type": "object"
+      },
+      "CreateReviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "base_sha": {
+            "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+            "title": "Base Sha",
+            "type": "string"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/Budget"
+          },
+          "head_sha": {
+            "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+            "title": "Head Sha",
+            "type": "string"
+          },
+          "policy_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "repository_id": {
+            "$ref": "#/components/schemas/RepositoryId"
+          },
+          "strategies": {
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Strategies",
+            "type": "array"
+          },
+          "workflow_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Workflow Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository_id",
+          "base_sha",
+          "head_sha",
+          "strategies",
+          "policy_version",
+          "workflow_version",
+          "budget"
+        ],
+        "title": "CreateReviewRequest",
+        "type": "object"
+      },
+      "Evidence": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "evidence_id": {
+            "$ref": "#/components/schemas/EvidenceId"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EvidenceKind"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "strength": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Strength",
+            "type": "number"
+          },
+          "summary": {
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/TaskId"
+          },
+          "tenant_id": {
+            "$ref": "#/components/schemas/TenantId"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "tenant_id",
+          "task_id",
+          "kind",
+          "summary",
+          "artifact",
+          "strength"
+        ],
+        "title": "Evidence",
+        "type": "object"
+      },
+      "EvidenceId": {
+        "format": "uuid",
+        "title": "EvidenceId",
+        "type": "string"
+      },
+      "EvidenceKind": {
+        "enum": [
+          "code",
+          "symbol",
+          "static_analysis",
+          "test_failure",
+          "runtime",
+          "advisory",
+          "human_confirmation"
+        ],
+        "title": "EvidenceKind",
+        "type": "string"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "IssueCategory": {
+        "enum": [
+          "correctness",
+          "security",
+          "performance",
+          "concurrency",
+          "reliability",
+          "maintainability"
+        ],
+        "title": "IssueCategory",
+        "type": "string"
+      },
+      "IssueId": {
+        "format": "uuid",
+        "title": "IssueId",
+        "type": "string"
+      },
+      "IssueListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ReviewIssue"
+            },
+            "maxItems": 2048,
+            "title": "Issues",
+            "type": "array"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/TaskId"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "title": "IssueListResponse",
+        "type": "object"
+      },
+      "IssueStatus": {
+        "enum": [
+          "hypothesis",
+          "grounded",
+          "accepted",
+          "rejected",
+          "fixed",
+          "human_review"
+        ],
+        "title": "IssueStatus",
+        "type": "string"
+      },
+      "ModelInvocationId": {
+        "format": "uuid",
+        "title": "ModelInvocationId",
+        "type": "string"
+      },
+      "ModelInvocationRef": {
+        "additionalProperties": false,
+        "properties": {
+          "invocation_id": {
+            "$ref": "#/components/schemas/ModelInvocationId"
+          },
+          "model_name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Model Name",
+            "type": "string"
+          },
+          "model_profile": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Model Profile",
+            "type": "string"
+          },
+          "prompt_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Prompt Id",
+            "type": "string"
+          },
+          "prompt_version": {
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+            "title": "Prompt Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invocation_id",
+          "model_profile",
+          "model_name",
+          "prompt_id",
+          "prompt_version"
+        ],
+        "title": "ModelInvocationRef",
+        "type": "object"
+      },
+      "Novelty": {
+        "enum": [
+          "introduced",
+          "pre_existing",
+          "unknown"
+        ],
+        "title": "Novelty",
+        "type": "string"
+      },
+      "PatchCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "base_sha": {
+            "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+            "title": "Base Sha",
+            "type": "string"
+          },
+          "candidate_id": {
+            "$ref": "#/components/schemas/CandidateId"
+          },
+          "changed_files": {
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Changed Files",
+            "type": "array"
+          },
+          "changed_lines": {
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Changed Lines",
+            "type": "integer"
+          },
+          "diff": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "generator": {
+            "$ref": "#/components/schemas/ModelInvocationRef"
+          },
+          "intent": {
+            "minLength": 1,
+            "title": "Intent",
+            "type": "string"
+          },
+          "issue_id": {
+            "$ref": "#/components/schemas/IssueId"
+          },
+          "risk_flags": {
+            "default": [],
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Risk Flags",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PatchCandidateStatus",
+            "default": "proposed"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/TaskId"
+          },
+          "tenant_id": {
+            "$ref": "#/components/schemas/TenantId"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "tenant_id",
+          "task_id",
+          "issue_id",
+          "base_sha",
+          "diff",
+          "changed_files",
+          "changed_lines",
+          "intent",
+          "generator"
+        ],
+        "title": "PatchCandidate",
+        "type": "object"
+      },
+      "PatchCandidateStatus": {
+        "enum": [
+          "proposed",
+          "verification_pending",
+          "verified",
+          "rejected",
+          "superseded"
+        ],
+        "title": "PatchCandidateStatus",
+        "type": "string"
+      },
+      "PatchListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PatchCandidate"
+            },
+            "maxItems": 128,
+            "title": "Candidates",
+            "type": "array"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/TaskId"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "title": "PatchListResponse",
+        "type": "object"
+      },
+      "ReportResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "json_report": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "markdown_report": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/TaskId"
+          }
+        },
+        "required": [
+          "task_id",
+          "json_report",
+          "markdown_report"
+        ],
+        "title": "ReportResponse",
+        "type": "object"
+      },
+      "RepositoryId": {
+        "format": "uuid",
+        "title": "RepositoryId",
+        "type": "string"
+      },
+      "ReviewAcceptedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "idempotency_key": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$",
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TaskStatus"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/TaskId"
+          }
+        },
+        "required": [
+          "task_id",
+          "status",
+          "idempotency_key"
+        ],
+        "title": "ReviewAcceptedResponse",
+        "type": "object"
+      },
+      "ReviewActionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReviewActionRequest",
+        "type": "object"
+      },
+      "ReviewIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "affected_symbols": {
+            "default": [],
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 256,
+            "title": "Affected Symbols",
+            "type": "array"
+          },
+          "category": {
+            "$ref": "#/components/schemas/IssueCategory"
+          },
+          "claim": {
+            "minLength": 1,
+            "title": "Claim",
+            "type": "string"
+          },
+          "confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "counter_evidence": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "maxItems": 128,
+            "title": "Counter Evidence",
+            "type": "array"
+          },
+          "detector_versions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ToolInvocationRef"
+            },
+            "maxItems": 64,
+            "title": "Detector Versions",
+            "type": "array"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "maxItems": 128,
+            "minItems": 1,
+            "title": "Evidence",
+            "type": "array"
+          },
+          "fingerprint": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "impact": {
+            "minLength": 1,
+            "title": "Impact",
+            "type": "string"
+          },
+          "issue_id": {
+            "$ref": "#/components/schemas/IssueId"
+          },
+          "location": {
+            "$ref": "#/components/schemas/CodeLocation"
+          },
+          "novelty": {
+            "$ref": "#/components/schemas/Novelty"
+          },
+          "proposed_fix_intent": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed Fix Intent"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IssueStatus"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/TaskId"
+          },
+          "tenant_id": {
+            "$ref": "#/components/schemas/TenantId"
+          },
+          "title": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issue_id",
+          "tenant_id",
+          "task_id",
+          "fingerprint",
+          "category",
+          "severity",
+          "confidence",
+          "novelty",
+          "title",
+          "claim",
+          "location",
+          "evidence",
+          "impact",
+          "status"
+        ],
+        "title": "ReviewIssue",
+        "type": "object"
+      },
+      "ReviewTaskResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "base_sha": {
+            "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+            "title": "Base Sha",
+            "type": "string"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "head_sha": {
+            "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+            "title": "Head Sha",
+            "type": "string"
+          },
+          "repository_id": {
+            "$ref": "#/components/schemas/RepositoryId"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TaskStatus"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/TaskId"
+          },
+          "tenant_id": {
+            "$ref": "#/components/schemas/TenantId"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "task_id",
+          "repository_id",
+          "base_sha",
+          "head_sha",
+          "status",
+          "version",
+          "created_at"
+        ],
+        "title": "ReviewTaskResponse",
+        "type": "object"
+      },
+      "Sensitivity": {
+        "enum": [
+          "public",
+          "internal",
+          "confidential",
+          "secret"
+        ],
+        "title": "Sensitivity",
+        "type": "string"
+      },
+      "Severity": {
+        "enum": [
+          "critical",
+          "high",
+          "medium",
+          "low",
+          "info"
+        ],
+        "title": "Severity",
+        "type": "string"
+      },
+      "TaskId": {
+        "format": "uuid",
+        "title": "TaskId",
+        "type": "string"
+      },
+      "TaskStatus": {
+        "enum": [
+          "queued",
+          "running",
+          "waiting_approval",
+          "completed",
+          "failed",
+          "cancelled"
+        ],
+        "title": "TaskStatus",
+        "type": "string"
+      },
+      "TenantId": {
+        "format": "uuid",
+        "title": "TenantId",
+        "type": "string"
+      },
+      "TestSemantic": {
+        "enum": [
+          "fail_to_pass",
+          "pass_to_pass",
+          "new_behavior"
+        ],
+        "title": "TestSemantic",
+        "type": "string"
+      },
+      "TestTransition": {
+        "additionalProperties": false,
+        "properties": {
+          "base_status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "candidate_status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "semantic": {
+            "$ref": "#/components/schemas/TestSemantic"
+          },
+          "test_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Test Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "test_id",
+          "semantic",
+          "base_status",
+          "candidate_status"
+        ],
+        "title": "TestTransition",
+        "type": "object"
+      },
+      "ToolInvocationId": {
+        "format": "uuid",
+        "title": "ToolInvocationId",
+        "type": "string"
+      },
+      "ToolInvocationRef": {
+        "additionalProperties": false,
+        "properties": {
+          "invocation_id": {
+            "$ref": "#/components/schemas/ToolInvocationId"
+          },
+          "tool_name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Tool Name",
+            "type": "string"
+          },
+          "tool_version": {
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+            "title": "Tool Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invocation_id",
+          "tool_name",
+          "tool_version"
+        ],
+        "title": "ToolInvocationRef",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VerificationDecision": {
+        "enum": [
+          "pass",
+          "fail",
+          "human_review",
+          "budget_exhausted"
+        ],
+        "title": "VerificationDecision",
+        "type": "string"
+      },
+      "VerificationId": {
+        "format": "uuid",
+        "title": "VerificationId",
+        "type": "string"
+      },
+      "VerificationListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "results": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VerificationResult"
+            },
+            "maxItems": 128,
+            "title": "Results",
+            "type": "array"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/TaskId"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "title": "VerificationListResponse",
+        "type": "object"
+      },
+      "VerificationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "base_sha": {
+            "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+            "title": "Base Sha",
+            "type": "string"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "candidate_id": {
+            "$ref": "#/components/schemas/CandidateId"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckResult"
+            },
+            "maxItems": 256,
+            "minItems": 1,
+            "title": "Checks",
+            "type": "array"
+          },
+          "completed_at": {
+            "format": "date-time",
+            "title": "Completed At",
+            "type": "string"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverageDelta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "$ref": "#/components/schemas/VerificationDecision"
+          },
+          "flaky_tests": {
+            "default": [],
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 256,
+            "title": "Flaky Tests",
+            "type": "array"
+          },
+          "hard_gate_passed": {
+            "title": "Hard Gate Passed",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/TaskId"
+          },
+          "tenant_id": {
+            "$ref": "#/components/schemas/TenantId"
+          },
+          "test_transitions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TestTransition"
+            },
+            "maxItems": 1024,
+            "title": "Test Transitions",
+            "type": "array"
+          },
+          "verification_id": {
+            "$ref": "#/components/schemas/VerificationId"
+          }
+        },
+        "required": [
+          "verification_id",
+          "tenant_id",
+          "task_id",
+          "candidate_id",
+          "base_sha",
+          "baseline",
+          "result",
+          "checks",
+          "hard_gate_passed",
+          "decision",
+          "completed_at"
+        ],
+        "title": "VerificationResult",
+        "type": "object"
+      },
+      "VersionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Api Version",
+            "type": "string"
+          },
+          "contract_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "phase": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Phase",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_version",
+          "contract_version",
+          "phase"
+        ],
+        "title": "VersionResponse",
+        "type": "object"
+      },
+      "WebhookAcceptedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Delivery Id",
+            "type": "string"
+          },
+          "duplicate": {
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "task_id": {
+            "$ref": "#/components/schemas/TaskId"
+          }
+        },
+        "required": [
+          "delivery_id",
+          "task_id",
+          "duplicate"
+        ],
+        "title": "WebhookAcceptedResponse",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "CodeReview-MAS API",
+    "version": "2.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v2/artifacts/{artifact_id}": {
+      "get": {
+        "operationId": "downloadArtifact",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Download Artifact"
+      }
+    },
+    "/api/v2/reviews": {
+      "post": {
+        "operationId": "createReview",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewAcceptedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Review"
+      }
+    },
+    "/api/v2/reviews/{task_id}": {
+      "get": {
+        "operationId": "getReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewTaskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Review"
+      }
+    },
+    "/api/v2/reviews/{task_id}/events": {
+      "get": {
+        "operationId": "streamReviewEvents",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Last-Event-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stream Events"
+      }
+    },
+    "/api/v2/reviews/{task_id}/issues": {
+      "get": {
+        "operationId": "listReviewIssues",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Issues"
+      }
+    },
+    "/api/v2/reviews/{task_id}/issues/{issue_id}:approve": {
+      "post": {
+        "operationId": "approveIssue",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "title": "Issue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Issue"
+      }
+    },
+    "/api/v2/reviews/{task_id}/issues/{issue_id}:reject": {
+      "post": {
+        "operationId": "rejectIssue",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "title": "Issue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject Issue"
+      }
+    },
+    "/api/v2/reviews/{task_id}/patches": {
+      "get": {
+        "operationId": "listPatchCandidates",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatchListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Patches"
+      }
+    },
+    "/api/v2/reviews/{task_id}/report": {
+      "get": {
+        "operationId": "getReviewReport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Report"
+      }
+    },
+    "/api/v2/reviews/{task_id}/verifications": {
+      "get": {
+        "operationId": "listVerifications",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Verifications"
+      }
+    },
+    "/api/v2/reviews/{task_id}:cancel": {
+      "post": {
+        "operationId": "cancelReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewTaskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Review"
+      }
+    },
+    "/api/v2/reviews/{task_id}:retry": {
+      "post": {
+        "operationId": "retryReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewTaskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Retry Review"
+      }
+    },
+    "/api/v2/webhooks/github": {
+      "post": {
+        "operationId": "ingestGitHubWebhook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-GitHub-Delivery",
+            "required": true,
+            "schema": {
+              "title": "X-Github-Delivery",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Hub-Signature-256",
+            "required": true,
+            "schema": {
+              "title": "X-Hub-Signature-256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookAcceptedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Github Webhook"
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/ready": {
+      "get": {
+        "operationId": "readiness",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Readiness"
+      }
+    },
+    "/version": {
+      "get": {
+        "operationId": "version",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Version"
+      }
+    }
+  }
+}

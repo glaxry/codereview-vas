@@ -31,10 +31,10 @@ def build_report(manifest: EvalSuiteManifest) -> EvalBaselineReport:
     cases = _load_jsonl(ROOT / manifest.dataset, EvalCase)
     predictions = _load_jsonl(ROOT / manifest.predictions, Prediction)
     if not 20 <= len(cases) <= 50:
-        raise ValueError("Phase 0 dataset must contain 20 to 50 cases")
+        raise ValueError("evaluation dataset must contain 20 to 50 cases")
     metrics = compute_metrics(cases, predictions)
     if metrics.no_defect_sample_count / metrics.sample_count < 0.20:
-        raise ValueError("at least 20% of Phase 0 cases must be no-defect cases")
+        raise ValueError("at least 20% of cases must be no-defect cases")
     return EvalBaselineReport(
         suite_id=manifest.suite_id,
         suite_version=manifest.version,
@@ -51,10 +51,11 @@ def _json_text(report: EvalBaselineReport) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--suite", default="smoke", choices=("smoke",))
+    parser.add_argument("--suite", default="smoke", choices=("smoke", "phase1-smoke"))
     parser.add_argument("--update-baseline", action="store_true")
     args = parser.parse_args()
-    manifest = load_suite_manifest(ROOT / "evals" / "manifests" / "phase0-smoke.yaml")
+    manifest_name = "phase0-smoke.yaml" if args.suite == "smoke" else "phase1-smoke.yaml"
+    manifest = load_suite_manifest(ROOT / "evals" / "manifests" / manifest_name)
     report = build_report(manifest)
     baseline_path = ROOT / manifest.baseline_report
     rendered = _json_text(report)

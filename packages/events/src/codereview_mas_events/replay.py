@@ -5,7 +5,6 @@ from collections.abc import Iterable
 from codereview_mas_contracts.common import ArtifactRef
 from codereview_mas_contracts.enums import TaskStatus
 from codereview_mas_contracts.messages import (
-    Phase0Event,
     TaskCancelledEvent,
     TaskCompletedEvent,
     TaskCreatedEvent,
@@ -16,8 +15,10 @@ from codereview_mas_contracts.messages import (
 from codereview_mas_contracts.projection import ReviewTaskProjection
 from codereview_mas_contracts.state_machines import require_task_transition
 
+from codereview_mas_events.decoding import ReviewEvent
 
-def replay_task_projection(events: Iterable[Phase0Event]) -> ReviewTaskProjection:
+
+def replay_task_projection(events: Iterable[ReviewEvent]) -> ReviewTaskProjection:
     projection: ReviewTaskProjection | None = None
     seen: dict[str, str] = {}
 
@@ -66,7 +67,7 @@ def replay_task_projection(events: Iterable[Phase0Event]) -> ReviewTaskProjectio
     return projection
 
 
-def _status_after(event: Phase0Event, current: TaskStatus) -> TaskStatus:
+def _status_after(event: ReviewEvent, current: TaskStatus) -> TaskStatus:
     target: TaskStatus | None = None
     if isinstance(event, TaskStartedEvent):
         target = TaskStatus.RUNNING
@@ -85,7 +86,7 @@ def _status_after(event: Phase0Event, current: TaskStatus) -> TaskStatus:
 
 
 def _merge_artifacts(
-    projection: ReviewTaskProjection, event: Phase0Event
+    projection: ReviewTaskProjection, event: ReviewEvent
 ) -> tuple[ArtifactRef, ...]:
     by_id = {str(artifact.artifact_id): artifact for artifact in projection.artifact_refs}
     by_id.update({str(artifact.artifact_id): artifact for artifact in event.artifact_refs})

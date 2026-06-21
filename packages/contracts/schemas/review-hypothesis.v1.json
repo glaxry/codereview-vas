@@ -1,0 +1,226 @@
+{
+  "$defs": {
+    "CodeLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "end_line": {
+          "minimum": 1,
+          "title": "End Line",
+          "type": "integer"
+        },
+        "path": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "start_line": {
+          "minimum": 1,
+          "title": "Start Line",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "start_line",
+        "end_line",
+        "content_hash"
+      ],
+      "title": "CodeLocation",
+      "type": "object"
+    },
+    "HypothesisEvidenceClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_behavior": {
+          "minLength": 1,
+          "title": "Expected Behavior",
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/$defs/CodeLocation"
+        },
+        "observation": {
+          "minLength": 1,
+          "title": "Observation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "location",
+        "observation",
+        "expected_behavior"
+      ],
+      "title": "HypothesisEvidenceClaim",
+      "type": "object"
+    },
+    "HypothesisId": {
+      "format": "uuid",
+      "title": "HypothesisId",
+      "type": "string"
+    },
+    "IssueCategory": {
+      "enum": [
+        "correctness",
+        "security",
+        "performance",
+        "concurrency",
+        "reliability",
+        "maintainability"
+      ],
+      "title": "IssueCategory",
+      "type": "string"
+    },
+    "ModelInvocationId": {
+      "format": "uuid",
+      "title": "ModelInvocationId",
+      "type": "string"
+    },
+    "ModelInvocationRef": {
+      "additionalProperties": false,
+      "properties": {
+        "invocation_id": {
+          "$ref": "#/$defs/ModelInvocationId"
+        },
+        "model_name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Model Name",
+          "type": "string"
+        },
+        "model_profile": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Model Profile",
+          "type": "string"
+        },
+        "prompt_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Prompt Id",
+          "type": "string"
+        },
+        "prompt_version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+          "title": "Prompt Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "invocation_id",
+        "model_profile",
+        "model_name",
+        "prompt_id",
+        "prompt_version"
+      ],
+      "title": "ModelInvocationRef",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "TaskId": {
+      "format": "uuid",
+      "title": "TaskId",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/review-hypothesis/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "affected_symbols": {
+      "default": [],
+      "items": {
+        "maxLength": 256,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 256,
+      "title": "Affected Symbols",
+      "type": "array"
+    },
+    "category": {
+      "$ref": "#/$defs/IssueCategory"
+    },
+    "claim": {
+      "minLength": 1,
+      "title": "Claim",
+      "type": "string"
+    },
+    "confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "evidence_claims": {
+      "items": {
+        "$ref": "#/$defs/HypothesisEvidenceClaim"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Evidence Claims",
+      "type": "array"
+    },
+    "hypothesis_id": {
+      "$ref": "#/$defs/HypothesisId"
+    },
+    "impact": {
+      "minLength": 1,
+      "title": "Impact",
+      "type": "string"
+    },
+    "model_invocation": {
+      "$ref": "#/$defs/ModelInvocationRef"
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId"
+    },
+    "title": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "hypothesis_id",
+    "tenant_id",
+    "task_id",
+    "category",
+    "severity",
+    "confidence",
+    "title",
+    "claim",
+    "impact",
+    "evidence_claims",
+    "model_invocation"
+  ],
+  "title": "ReviewHypothesis",
+  "type": "object"
+}

@@ -1,0 +1,6 @@
+{
+  "api_version": "2.0.0",
+  "contract_version": "1.0.0",
+  "phase": "phase1",
+  "unexpected_phase0_field": true
+}
