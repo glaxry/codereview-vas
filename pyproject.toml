@@ -10,6 +10,7 @@ dependencies = [
   "codereview-mas-code-intelligence",
   "codereview-mas-events",
   "codereview-mas-model-gateway",
+  "codereview-mas-memory",
   "codereview-mas-persistence",
   "codereview-mas-workflow",
   "codereview-mas-verification",
@@ -41,6 +42,7 @@ members = [
   "packages/contracts",
   "packages/events",
   "packages/model_gateway",
+  "packages/memory",
   "packages/persistence",
   "packages/workflow",
   "packages/verification",
@@ -54,6 +56,7 @@ codereview-mas-artifacts = { workspace = true }
 codereview-mas-code-intelligence = { workspace = true }
 codereview-mas-events = { workspace = true }
 codereview-mas-model-gateway = { workspace = true }
+codereview-mas-memory = { workspace = true }
 codereview-mas-persistence = { workspace = true }
 codereview-mas-workflow = { workspace = true }
 codereview-mas-verification = { workspace = true }
@@ -95,6 +98,7 @@ source = [
   "codereview_mas_code_intelligence",
   "codereview_mas_events",
   "codereview_mas_model_gateway",
+  "codereview_mas_memory",
   "codereview_mas_persistence",
   "codereview_mas_workflow",
   "codereview_mas_verification",

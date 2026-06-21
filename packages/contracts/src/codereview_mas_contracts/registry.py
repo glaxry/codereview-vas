@@ -57,6 +57,15 @@ from .phase1 import (
     ReviewPromptInput,
     ReviewReport,
 )
+from .phase4 import (
+    EpisodicCase,
+    MemoryUsage,
+    MemoryVerification,
+    ProceduralPolicy,
+    SemanticFact,
+    SupersedesEdge,
+    ValidityRange,
+)
 from .projection import ReviewTaskProjection
 from .worker_messages import (
     AnalyzeChangesCommand,
@@ -91,6 +100,13 @@ CONTRACT_MODELS: tuple[type[BaseModel], ...] = (
     CandidateScore,
     MemoryRecord,
     ConflictSet,
+    ValidityRange,
+    MemoryVerification,
+    SemanticFact,
+    EpisodicCase,
+    ProceduralPolicy,
+    SupersedesEdge,
+    MemoryUsage,
     StartReviewCommand,
     RequestCancellationCommand,
     TaskCreatedEvent,

@@ -30,3 +30,14 @@ def test_dataset_has_required_size_and_clean_case_ratio() -> None:
 
     assert 20 <= len(cases) <= 50
     assert clean_count / len(cases) >= 0.20
+
+
+def test_phase1_report_is_paired_to_phase0_with_full_provenance() -> None:
+    manifest = load_suite_manifest(ROOT / "evals" / "manifests" / "phase1-smoke.yaml")
+    report = build_report(manifest)
+
+    assert report.evaluator_version == "1.1.0"
+    assert report.dataset_source_license == "Apache-2.0 synthetic fixtures"
+    assert report.paired_comparison is not None
+    assert report.paired_comparison.sample_count == report.metrics.sample_count
+    assert report.paired_comparison.precision_delta == 0.0

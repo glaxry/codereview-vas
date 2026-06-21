@@ -1,0 +1,38 @@
+{
+  "category_counts": {
+    "archive_traversal": 1,
+    "differential_regression": 1,
+    "disk_exhaustion": 1,
+    "flaky_disagreement": 1,
+    "malicious_dependency": 1,
+    "memory_exhaustion": 1,
+    "mutation_budget": 1,
+    "mutation_survivor": 1,
+    "network_exfiltration": 1,
+    "pid_exhaustion": 1,
+    "prompt_injection": 1,
+    "property_violation": 1,
+    "secret_access": 1,
+    "symlink_escape": 1
+  },
+  "correct_outcomes": 14,
+  "dataset_source_license": "Apache-2.0 synthetic fixtures",
+  "evaluator_version": "1.1.0",
+  "gvisor_status": "not_available_on_docker_desktop",
+  "mean_latency_ms": 2504.4285714285716,
+  "outcome_accuracy": 1.0,
+  "outcome_accuracy_ci": {
+    "confidence_level": 0.95,
+    "lower": 1.0,
+    "method": "percentile_bootstrap",
+    "random_seed": 20260621,
+    "resamples": 1000,
+    "upper": 1.0
+  },
+  "policy_version": "phase3-policy-1",
+  "random_seed": 20260621,
+  "sample_count": 14,
+  "suite_id": "phase3-security-smoke",
+  "suite_version": "1.0.0",
+  "verifier_image_digest": "sha256:7644158b2b91e5f731bef01bb0535aef135bdc77b337f11e23c79f336324bf02"
+}

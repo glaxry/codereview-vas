@@ -5,6 +5,9 @@ expected: evals/expected/phase0-expected-v1.jsonl
 predictions: evals/expected/phase0-fixture-predictions-v1.jsonl
 baseline_report: evals/reports/phase1-smoke-baseline.json
 random_seed: 20260620
+evaluator_version: 1.1.0
+dataset_source_license: Apache-2.0 synthetic fixtures
+paired_baseline_report: evals/reports/phase0-smoke-baseline.json
 status: active
 provenance:
   prompt_id: review.correctness.python

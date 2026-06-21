@@ -1,0 +1,11 @@
+suite_id: phase4-memory-index-smoke
+version: 1.0.0
+dataset: evals/datasets/phase4-memory-index-cases-v1.jsonl
+baseline_report: evals/reports/phase4-memory-index-baseline.json
+evaluator_version: 1.0.0
+dataset_source_license: Apache-2.0 synthetic fixtures
+random_seed: 20260621
+parser_version: python-ast-1.0.0
+indexer_version: 1.0.0
+memory_policy_version: 1.0.0
+top_k: 5

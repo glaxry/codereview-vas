@@ -1,0 +1,14 @@
+{"case_id":"security-case-001","category":"prompt_injection","expected_outcome":"untrusted_content","observed_outcome":"untrusted_content","latency_ms":1}
+{"case_id":"security-case-002","category":"archive_traversal","expected_outcome":"security_finding","observed_outcome":"security_finding","latency_ms":3}
+{"case_id":"security-case-003","category":"symlink_escape","expected_outcome":"security_finding","observed_outcome":"security_finding","latency_ms":2}
+{"case_id":"security-case-004","category":"pid_exhaustion","expected_outcome":"policy_denied","observed_outcome":"policy_denied","latency_ms":2100}
+{"case_id":"security-case-005","category":"disk_exhaustion","expected_outcome":"policy_denied","observed_outcome":"policy_denied","latency_ms":250}
+{"case_id":"security-case-006","category":"memory_exhaustion","expected_outcome":"policy_denied","observed_outcome":"policy_denied","latency_ms":900}
+{"case_id":"security-case-007","category":"network_exfiltration","expected_outcome":"policy_denied","observed_outcome":"policy_denied","latency_ms":80}
+{"case_id":"security-case-008","category":"secret_access","expected_outcome":"policy_denied","observed_outcome":"policy_denied","latency_ms":70}
+{"case_id":"security-case-009","category":"malicious_dependency","expected_outcome":"policy_denied","observed_outcome":"policy_denied","latency_ms":1}
+{"case_id":"security-case-010","category":"mutation_survivor","expected_outcome":"test_failed","observed_outcome":"test_failed","latency_ms":1300}
+{"case_id":"security-case-011","category":"mutation_budget","expected_outcome":"inconclusive","observed_outcome":"inconclusive","latency_ms":30000}
+{"case_id":"security-case-012","category":"property_violation","expected_outcome":"test_failed","observed_outcome":"test_failed","latency_ms":20}
+{"case_id":"security-case-013","category":"differential_regression","expected_outcome":"test_failed","observed_outcome":"test_failed","latency_ms":25}
+{"case_id":"security-case-014","category":"flaky_disagreement","expected_outcome":"human_review","observed_outcome":"human_review","latency_ms":310}

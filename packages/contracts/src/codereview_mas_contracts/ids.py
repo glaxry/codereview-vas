@@ -79,6 +79,22 @@ class ConflictSetId(Uuid4Id):
     pass
 
 
+class SupersedesEdgeId(Uuid4Id):
+    pass
+
+
+class IndexVersionId(Uuid4Id):
+    pass
+
+
+class IndexShardId(Uuid4Id):
+    pass
+
+
+class MemoryUsageId(Uuid4Id):
+    pass
+
+
 class ModelInvocationId(Uuid4Id):
     pass
 

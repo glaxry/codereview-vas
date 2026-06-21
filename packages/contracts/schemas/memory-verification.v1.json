@@ -1,0 +1,162 @@
+{
+  "$defs": {
+    "ArtifactId": {
+      "format": "uuid",
+      "title": "ArtifactId",
+      "type": "string"
+    },
+    "ArtifactKind": {
+      "enum": [
+        "code_snapshot",
+        "context_pack",
+        "tool_output",
+        "patch",
+        "verification",
+        "report"
+      ],
+      "title": "ArtifactKind",
+      "type": "string"
+    },
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/ArtifactId"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ArtifactKind"
+        },
+        "media_type": {
+          "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$",
+          "title": "Media Type",
+          "type": "string"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/TenantId"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "artifact_id",
+        "kind",
+        "content_hash",
+        "media_type",
+        "size_bytes",
+        "sensitivity"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "MemorySourceKind": {
+      "enum": [
+        "tool_fact",
+        "fail_to_pass_case",
+        "human_confirmation",
+        "repeated_procedure",
+        "model_hypothesis",
+        "rejected_issue",
+        "raw_agent_log",
+        "raw_prompt"
+      ],
+      "title": "MemorySourceKind",
+      "type": "string"
+    },
+    "MemoryVerificationMethod": {
+      "enum": [
+        "deterministic_tool",
+        "fail_to_pass",
+        "human_confirmation",
+        "repeated_procedure"
+      ],
+      "title": "MemoryVerificationMethod",
+      "type": "string"
+    },
+    "MemoryVerificationStatus": {
+      "enum": [
+        "unverified",
+        "verified",
+        "rejected"
+      ],
+      "title": "MemoryVerificationStatus",
+      "type": "string"
+    },
+    "Sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "secret"
+      ],
+      "title": "Sensitivity",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/memory-verification/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "evidence_artifacts": {
+      "description": "Immutable artifacts that support the verification decision.",
+      "items": {
+        "$ref": "#/$defs/ArtifactRef"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Evidence Artifacts",
+      "type": "array"
+    },
+    "method": {
+      "$ref": "#/$defs/MemoryVerificationMethod",
+      "description": "Evidence method used for verification."
+    },
+    "source_kind": {
+      "$ref": "#/$defs/MemorySourceKind",
+      "description": "Origin category used by the write gate."
+    },
+    "status": {
+      "$ref": "#/$defs/MemoryVerificationStatus",
+      "description": "Explicit verification state."
+    },
+    "verified_at": {
+      "description": "UTC verification timestamp.",
+      "format": "date-time",
+      "title": "Verified At",
+      "type": "string"
+    },
+    "verifier_identity": {
+      "description": "Tool identity or human actor that verified the fact.",
+      "maxLength": 256,
+      "minLength": 3,
+      "title": "Verifier Identity",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "method",
+    "source_kind",
+    "verifier_identity",
+    "verified_at",
+    "evidence_artifacts"
+  ],
+  "title": "MemoryVerification",
+  "type": "object"
+}

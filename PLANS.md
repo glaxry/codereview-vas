@@ -1011,3 +1011,359 @@ cleanup, tool-derived facts and deterministic hard-gate ranking remain green.
 
 **Phase 2 re-acceptance: PASS.** The Phase 3 entry Gate is satisfied, but this
 task did not start Phase 3 or authorize any automatic Patch publication.
+
+## Phase 3 — deep verification and untrusted execution hardening
+
+### Goal and boundary
+
+Harden the Python verification plane against hostile repository behavior and
+add bounded supply-chain, touched-mutation, property/differential and flaky-test
+evidence. Phase 3 remains offline by default, never publishes a Patch, never
+reuses a writable layer that executed untrusted code, and does not enter Phase
+4. Docker Desktop is the canonical local runtime; daemon-level rootless and
+gVisor claims require an environment that actually advertises those features.
+
+### Implementation and verification steps
+
+1. [x] Establish attack fixtures and frozen Phase 3 evidence contracts.
+   - Add negative fixtures for prompt injection, archive traversal, symlink
+     escape, process/disk/memory exhaustion, network/secret access and hostile
+     dependency preparation.
+   - Add typed mutation, flaky and supply-chain evidence to `CheckResult` and
+     `VerificationResult`; regenerate Schema, Golden JSON and clients.
+   - Verify: Phase 3 contract and security-fixture tests.
+2. [x] Harden the Docker execution profile and phase separation.
+   - Pin a Phase 3 image and require UID/GID 65532, read-only root, seccomp,
+     dropped capabilities, no-new-privileges, PID/CPU/memory/disk/wall limits,
+     no host socket/environment/credential mounts and disposable writable state.
+   - Separate dependency preparation from build/test. Preparation accepts only
+     locked, hash-checked downloads through an explicit host allowlist; tests
+     remain deny-network.
+   - Verify: static profile checks plus live deny tests on Docker Desktop.
+3. [x] Add deterministic supply-chain and security checks.
+   - Normalize OSV-compatible dependency findings, secret findings, SBOM
+     metadata and static-security deltas into immutable tool-output Artifacts
+     referenced by `VerificationResult`.
+   - Retain image digest, scanner/tool versions and scan completeness; missing
+     required facts are `INCONCLUSIVE`, never PASS.
+   - Verify: vulnerable-lock, secret, clean and missing-tool fixtures.
+4. [x] Add bounded touched-line mutation, property and differential checks.
+   - Mutate only changed Python functions/branches with explicit mutant/time and
+     iteration budgets; surviving mutants fail the deep gate and budget
+     exhaustion is inconclusive.
+   - Run deterministic property cases for eligible pure functions and old/new
+     differential cases only with an explicit allowed-difference specification.
+   - Verify: killed, survived, exhausted, property-fail and allowed/unapproved
+     differential fixtures.
+5. [x] Add flaky classification and deterministic policy behavior.
+   - Rerun an initial failure twice in the same isolated environment; mixed
+     outcomes become `suspected_flaky` and force `HUMAN_REVIEW`/inconclusive.
+   - Preserve known baseline flaky markers without converting them into PASS or
+     a Patch regression; hard-gate survivors remain deterministically ranked.
+   - Verify: stable fail, stable pass, alternating and budget-exhausted fixtures.
+6. [x] Complete threat model, sandbox runbook and offline evaluation.
+   - Record assets, trust boundaries, abuse cases, owners, mitigations, response
+     severity and retest steps. Document dependency preparation, tainted-layer
+     disposal, emergency containment and evidence collection.
+   - Add a Phase 3 evaluation baseline and compatibility matrix. Mark rootless
+     daemon and gVisor as unavailable unless the runtime proves them.
+   - Verify: docs lint and deterministic evaluation reproduction.
+7. [x] Run the canonical Phase 3 Gate.
+   - Run Phase 0–2 regression first, then all Phase 3 contracts, unit,
+     integration, security, replay, supply-chain drift and offline evaluation.
+   - Record exact commands, counts, image digest, known environment limitations
+     and final PASS/FAIL/INCONCLUSIVE status. Do not enter Phase 4.
+
+### Phase 3 Gate checklist
+
+- [x] Phase 0–2 canonical regression remains green.
+- [x] Every attack fixture is denied at the expected boundary with typed,
+      auditable evidence rather than a generic test failure.
+- [x] Test containers cannot reach public networks or read host files, sockets,
+      environment credentials or platform keys.
+- [x] CPU, memory, PID, disk and wall-time controls have live negative tests.
+- [x] Dependency preparation and build/test use separate profiles and caches;
+      executed writable layers are never returned to a warm pool.
+- [x] Image digest, SBOM, vulnerability and signature/verification metadata are
+      traceable from Verification checks and immutable Artifacts.
+- [x] OSV-compatible, secret and static-security deltas are normalized and
+      missing evidence is inconclusive.
+- [x] Touched mutation is bounded and policy-enforced; property/differential
+      checks cannot silently approve an unlisted behavior difference.
+- [x] Flaky reruns produce stable classification and suspected flaky results
+      require human review or remain inconclusive.
+- [x] Rootless daemon and gVisor status reflect actual runtime evidence; missing
+      infrastructure is never reported as complete.
+
+### Phase 3 validation results — 2026-06-21
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `python -m tools.phase3_gate` | Passed | Complete Phase 0–2 regression plus Phase 3 Gate in 227.6 seconds |
+| Phase 0–1 regression inside Gate | Passed | 66 unit, 87 contract, 29 integration, 1 E2E, 1 replay and 29 security tests; one Windows symlink-permission fixture skipped |
+| Phase 2 focused regression | Passed | 6 contract/eval, 19 unit, 10 integration, 2 security and 1 replay tests |
+| Phase 3 focused checks | Passed | 3 contract/eval, 13 unit and 10 security tests; one Windows symlink-permission fixture skipped |
+| `python -m tools.check_phase3_sandbox` | Passed locally | Image `sha256:7644158b2b91e5f731bef01bb0535aef135bdc77b337f11e23c79f336324bf02`; all ten live negative controls passed |
+| `python -m tools.generate_phase3_supply_chain` | Passed | SPDX generated, OSV clean, zero fixed High/Critical Trivy findings, zero tracked-source secret findings, local ephemeral Cosign signature verified |
+| `python -m evals.runner --suite phase3-smoke` | Passed | 14/14 expected outcomes, accuracy 1.0, no model cost |
+| Contract/OpenAPI/client drift | Passed | JSON Schema, Golden JSON, OpenAPI, TypeScript and Python clients reproduce |
+
+**Phase 3: PASS for local development and acceptance.** Security findings are
+typed policy failures, mutation budgets remain inconclusive, and suspected
+flaky tests require human review. Docker Desktop advertises builtin seccomp but
+not daemon rootless mode, AppArmor or `runsc`; `production_ready=false` is
+retained in evidence. Production multi-tenant execution remains blocked until
+those controls and a managed signing identity pass the same matrix. Phase 4 was
+not started or authorized.
+
+## Cross-phase subsystem-rule audit — 2026-06-21
+
+### Goal and non-goals
+
+Apply the new Contracts, Migration, Prompt, Evaluation, Worker and Sandbox
+working agreements to the existing Phase 0–3 implementation. Fix only concrete
+violations, preserve accepted wire behavior and Golden labels, rerun every
+existing phase Gate, and do not begin Phase 4.
+
+### Audit and remediation steps
+
+1. [x] Read the root and all six subsystem `AGENTS.md` files.
+2. [x] Add the required schema-export and contract-compatibility commands; audit
+   public models for `Any`, anonymous dictionaries, bounds, transitions, Golden
+   coverage and generated drift.
+3. [x] Preserve verification provenance by replacing the candidate-to-
+   verification cascade with an expand-safe restrictive migration and add
+   previous-head upgrade plus negative deletion coverage.
+4. [x] Upgrade evaluation metadata and metrics with evaluator version, dataset
+   license, fixed seed, reproducible confidence intervals and explicit paired
+   Phase 0/1 comparison. Regenerate baselines only because evaluator semantics
+   change, never to mask a prompt regression.
+5. [x] Complete Worker lifecycle behavior for command/worker permission
+   matching, during-run cancellation, heartbeat renewal, retryable errors and
+   completion-event publish retry without repeating handler side effects.
+6. [x] Audit the Phase 3 Sandbox profiles and live evidence for network,
+   credentials, host socket/mounts, capabilities and resource limits; no
+   weakening found.
+7. [x] Run subsystem checks and the canonical Phase 0–3 Gate, then record exact
+   commands, counts, fixes, residual blockers and final status.
+
+### Initial findings
+
+| Subsystem | Finding | Planned disposition |
+| --- | --- | --- |
+| Contracts | No public `Any`/free dict and Golden triplets are present; required `tools.export_schemas` and `tools.check_contract_compatibility` commands are missing | Add deterministic checks without changing wire payloads |
+| Database | Tenant columns, forced RLS and cross-tenant tests exist; `verification_runs` can be cascade-deleted with a candidate | Add a new restrictive FK migration and deletion test |
+| Prompts | IDs, semantic versions, schemas, hashes, eval suites and trust delimiters are present | Keep assets unchanged; strengthen evaluation evidence |
+| Evaluation | PR/task sampling and source license exist for Phase 0/1, but reports omit confidence intervals/evaluator version and paired comparison | Version evaluator semantics and regenerate reviewed baselines |
+| Workers | Duplicate, cancellation-before-run and lease expiry are covered; during-run cancellation, renewal, retryable failure and publish-failure replay are missing | Add lifecycle state and focused tests |
+| Sandbox | Deny network, non-root, read-only root, seccomp, dropped caps, host isolation and ten live resource denials pass | No code change unless the final Gate disproves evidence |
+| Golden data | Existing Contract Golden and Phase 0–2 expected labels are unchanged | Preserve; only regenerate metrics affected by evaluator-version change |
+
+### Audit remediation and validation results
+
+| Area | Result | Evidence |
+| --- | --- | --- |
+| Contracts | Passed for the requested wire-safety checks | Public source contains no `Any` or unconstrained payload dictionary; only typed state-transition maps remain. `tools.export_schemas --check` and `tools.check_contract_compatibility` are now required by every phase Gate and pass against Git `HEAD`. Golden JSON, generated TypeScript, OpenAPI and both generated clients reproduce without drift. |
+| Database | Passed | Added revision `20260621_1200`, changing `fk_verification_candidate` from cascade to restrict without a row rewrite/backfill. Empty and previous-head upgrades, full downgrade/recovery, Alembic metadata drift, 11 database integration tests, forced RLS and cross-tenant negative tests pass. Deleting a candidate can no longer erase verification provenance. |
+| Prompts | Passed | Manifest IDs/versions, template hashes, input/output schemas, trust delimiters, injection regression and offline eval linkage pass. Prompt templates and expected labels were not changed. |
+| Evaluation | Passed | Evaluator `1.1.0` records dataset license, fixed seed and reproducible 95% percentile-bootstrap intervals. Duplicate IDs are rejected and Phase 1 is explicitly paired to the Phase 0 baseline with cost/latency and quality deltas. Reports were regenerated for this evaluator-version change only; datasets and expected labels are byte-unchanged. |
+| Workers | Passed | The runtime validates command/Worker permission and atomically claims an idempotency key before invoking a handler. Focused tests cover exact duplicates, concurrent claims, cancellation before/during execution, heartbeat renewal/expiry, retryable versus permanent errors, committed Artifact validation, and terminal-event publication retry without rerunning handler side effects. |
+| Sandbox | Passed for local acceptance | Docker Desktop live checks deny network and host environment/socket access, enforce UID 65532, read-only root, seccomp, dropped capabilities, no-new-privileges and CPU/memory/PID/disk/wall budgets. Dependency preparation remains separate from deny-network build/test. No profile was weakened. |
+| Golden/eval review | Passed | No tracked Contract example, Phase 0 dataset, expected label or prediction file changed. Evaluation report diffs contain only evaluator `1.1.0` provenance, confidence intervals and paired-comparison metadata. |
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `uv run python -m tools.phase_gate` | Passed | Explicit Phase 0 Gate exited 0 in 142.2 seconds, including index access plans, migration recovery/RLS, event compatibility, Prompt validation and sensitive-information checks. |
+| `uv run python -m tools.phase3_gate` | Passed | Final clean rerun exited 0 in 421.7 seconds and transitively executed the Phase 1 and Phase 2 Gates before the Phase 3 checks. |
+| Phase 0/1 regression inside Gate | Passed | 75 unit, 88 contract, 30 integration, 1 E2E, 1 replay and 29 security tests passed; one Windows symlink-permission case was accurately skipped. |
+| Phase 2 focused checks | Passed | 6 contract/eval, 19 unit, 10 integration, 2 security and 1 replay tests passed. |
+| Phase 3 focused checks | Passed | 3 contract/eval, 13 unit and 10 security tests passed; one Windows symlink-permission case was accurately skipped. |
+| `uv run python -m tools.migration_smoke` | Passed | Previous head and empty database upgrade to `20260621_1200`; downgrade and forward recovery completed. |
+| `uv run pytest tests/integration/database -q` | Passed | 11/11 migration, integrity and tenant-RLS tests. |
+| `uv run pytest tests/unit/workers/test_runtime.py tests/integration/workers/test_phase2_workers.py -q` | Passed | 11/11 focused Worker lifecycle and retry/idempotency tests at the time of remediation. |
+| Contract, Prompt and eval drift commands | Passed | Contract export/compatibility, Prompt manifest/injection and all four offline eval baselines reproduce. |
+
+### Residual constraints
+
+- Local Phase 0–3 acceptance is **PASS**. Phase 4 remains unauthorized.
+- Production sandbox readiness remains blocked: Docker Desktop does not expose a
+  rootless daemon, AppArmor or `runsc`, and the acceptance signature uses a local
+  ephemeral identity. Evidence therefore correctly retains
+  `production_ready=false`.
+- The new Contracts guidance requests semantic descriptions for every public
+  field. The legacy models have 124 constrained `Field(...)` declarations but
+  no explicit `description=` metadata. Inventing those descriptions or adding
+  new collection bounds changes the published contract documentation and, for
+  bounds, validation behavior. This audit did not make that broad public-
+  contract change without contract-owner review; it is the remaining
+  documentation-quality backlog, not a wire-safety or current Gate failure.
+
+## Phase 3 re-acceptance — 2026-06-21
+
+### Scope and decision
+
+This run accepted Phase 3 only. It did not add memory, multilingual support,
+Patch publication, or Phase 4 functionality. The local Phase 3 Gate is
+**PASS**. The unavailable production runtime capabilities—rootless Docker,
+AppArmor and gVisor `runsc`—remain **INCONCLUSIVE**, and
+`production_ready=false` is preserved. Phase 4 engineering may begin, but no
+production execution of hostile multi-tenant workloads is authorized by this
+result.
+
+### Defects fixed during acceptance
+
+| Defect | Resolution | Regression evidence |
+| --- | --- | --- |
+| The runtime sandbox set a memory limit but did not set an equal swap limit | Added `--memory-swap=512m` beside `--memory=512m`; retained one CPU, PID, disk and wall-time limits | Profile regression asserts all three CPU/memory arguments; all ten live attack controls pass |
+| The supply-chain Gate fetched the Trivy database during acceptance, making the Gate network-dependent and unable to distinguish cache failure from a product failure | Added an explicit trusted `--refresh-trivy-db` preparation step and a default deny-network, `--skip-db-update`, `--offline-scan` Gate path using a persistent cache | Default supply-chain generation passes with `--network=none`; missing or expired database metadata fails explicitly |
+| A failed Cosign sign/verify operation could leave the temporary private key behind | Moved private-key removal into `finally` | Security regression inspects the cleanup path; the final artifact scan finds no private key or secret pattern |
+
+### Verification record
+
+| Command or check | Result | Evidence |
+| --- | --- | --- |
+| `uv run python -m tools.phase_gate` | PASS | Explicit Phase 0 Gate exited 0 in 137.9 seconds: 75 unit, 88 contract, 31 integration and 29 security tests passed; one Windows symlink case was skipped with a stated platform reason |
+| `uv run python -m tools.generate_phase3_supply_chain --refresh-trivy-db` | PASS | Trusted preparation refreshed the pinned Trivy cache; database digest `sha256:ccd1cc57b30ed9e3f231b576c29db3729280569b1aa81540d6f9c2bb9ffb9446`, next update `2026-06-22T08:09:32.32856993Z` |
+| `uv run python -m tools.generate_phase3_supply_chain` | PASS | Offline scan, SBOM, OSV, secret scan, image digest, Cosign sign/verify and private-key cleanup passed without scan-time network access |
+| `uv run ruff check tools/generate_phase3_supply_chain.py` | PASS | No lint findings |
+| `uv run mypy .` | PASS | 142 source files checked with no type errors |
+| `uv run python -m tools.phase3_gate` | PASS | Final rerun exited 0 in 251.7 seconds and included the Phase 1 and Phase 2 regression Gates before the Phase 3 checks |
+| Phase 0/1 regression inside the final Gate | PASS | 77 unit, 88 contract, 30 integration, 1 E2E, 1 replay and 30 security tests passed; one Windows symlink case skipped |
+| Phase 2 regression inside the final Gate | PASS | 5 contract, 1 eval, 19 unit/workflow, 10 integration, 2 security and 1 replay tests passed |
+| Phase 3 checks inside the final Gate | PASS | 2 contract, 1 eval, 13 unit and 11 security tests passed; one Windows symlink case skipped; offline evaluation passed 14/14 |
+| Live container identity and kernel controls | PASS | UID `65532`, effective capabilities `0`, `NoNewPrivs=1`, `Seccomp=2`; read-only root, deny-network, no host environment/socket access and all resource attacks were blocked |
+| Image and result provenance | PASS | Image digest `sha256:7644158b2b91e5f731bef01bb0535aef135bdc77b337f11e23c79f336324bf02`; SPDX SBOM, OSV result, Trivy result, secret/static-security results and environment digest are artifact-backed |
+| Mutation/property/differential/flaky policy | PASS | Touched-line mutation limits and budget exhaustion, property checks, old/new differential checks, controlled flaky reruns and `INCONCLUSIVE`/human-review routing passed deterministic unit, security and eval fixtures |
+| Audit, redaction and cleanup | PASS | Security denials remain typed tool facts in `CheckResult`/`VerificationResult`; artifact-before-event and deterministic replay regressions pass; sensitive-information scan passes; no residual candidate worktree or sandbox container was found |
+
+### Environment capability matrix
+
+| Capability | Status | Consequence |
+| --- | --- | --- |
+| Docker Desktop sandbox controls used by the local Gate | PASS | Suitable for local Phase 3 acceptance |
+| Rootless Docker daemon | INCONCLUSIVE | Not exposed by this Docker Desktop environment |
+| AppArmor enforcement | INCONCLUSIVE | Not exposed by this Docker Desktop environment |
+| gVisor `runsc` runtime | INCONCLUSIVE | Runtime is unavailable; no PoC result is claimed |
+| Production signing identity | INCONCLUSIVE | Acceptance uses a local ephemeral Cosign identity |
+
+### Gate conclusion
+
+- Overall local Phase 3 acceptance: **PASS**.
+- Production sandbox readiness: **INCONCLUSIVE / not authorized**.
+- Phase 4 entry: **allowed for engineering work only**; Phase 4 was not started
+  by this acceptance run.
+
+## Active plan: Phase 4 — Verified memory and incremental code index
+
+### Status
+
+Implementation authorized on 2026-06-21 after the local Phase 3 Gate passed.
+Phase 4 technical acceptance is **PASS**. Phase 5 and production rollout remain
+out of scope and unauthorized.
+
+### Goal and boundaries
+
+Implement commit-aware long-term memory that accepts verified facts only, plus
+a content-addressed, versioned and rebuildable Python code-intelligence index.
+Do not add unverified Agent logs, raw prompts, cross-tenant retrieval,
+TypeScript/Java adapters, a non-rebuildable embedding source of truth, or any
+production deployment dependency.
+
+### Implementation steps
+
+1. [x] Freeze Phase 4 contracts and migration design.
+   - Owned paths: `packages/contracts/`, `packages/persistence/`,
+     `migrations/`, `docs/decisions/`.
+   - Output: typed SemanticFact, EpisodicCase, ProceduralPolicy,
+     MemoryVerification, ValidityRange, ConflictSet resolution,
+     SupersedesEdge, index version/shard/edge and usage contracts; additive
+     PostgreSQL tables with tenant-safe FKs, RLS and restrictive provenance
+     deletion.
+   - Verify: contract Golden/schema generation, compatibility checks, empty and
+     previous-head migration, downgrade/recovery, RLS negative tests and index
+     access plans.
+
+2. [x] Implement verified-only curation and commit invalidation.
+   - Owned paths: `packages/memory/`, `tests/unit/memory/`,
+     `tests/security/`.
+   - Output: reject hypothesis, rejected Issue, raw prompt/log and cross-tenant
+     sources; accept deterministic tool facts, fail-to-pass cases and explicit
+     human confirmation; map unchanged/current, compatible change/
+     needs_revalidation, deletion or contract change/stale, and contradictory
+     evidence/conflict.
+   - Verify: source/method/commit-range tests for every accepted memory and
+     zero-tolerance negative fixtures.
+
+3. [x] Implement conflict resolution, supersedes DAG and usage tracing.
+   - Owned paths: `packages/memory/`, persistence schema/migration tests.
+   - Output: conflicted subjects are excluded from automatic Prompt injection;
+     human resolution records actor, reason and source artifact; supersedes
+     cycles are rejected; task-to-memory and task-to-index usage is queryable.
+   - Verify: conflict silent-selection, identity/reason/source, cycle and impact
+     query tests.
+
+4. [x] Implement hard-filtered retrieval and rebuildable derived projections.
+   - Owned paths: `packages/memory/`.
+   - Output: tenant/repository/branch/commit/symbol filtering precedes BM25 and
+     optional vector ranking; stale, revalidation and open conflicts are not
+     injectable; deleting/rebuilding vectors does not alter source facts.
+   - Verify: cross-tenant/repository rejection, commit validity, stale injection
+     rate zero, deterministic Top-K and projection rebuild tests.
+
+5. [x] Implement content-hash incremental Python indexing and atomic switch.
+   - Owned paths: `packages/code_intelligence/`,
+     `tests/unit/code_intelligence/`, `tests/integration/`.
+   - Output: parser-versioned content cache, affected-shard rebuild only,
+     resolved and unresolved call edges with method/confidence, candidate index
+     quality validation, atomic activation and rollback to the previous active
+     index on failure.
+   - Verify: unchanged-content reuse, single-file rebuild, parser upgrade dual
+     index, failed-switch rollback, edge provenance and symbol recall@K tests.
+
+6. [x] Add Phase 4 evaluation, operations docs and full Gate.
+   - Owned paths: `evals/`, `docs/engineering/`, `docs/runbooks/`,
+     `tools/phase4_gate.py`, `README.md`, this file.
+   - Output: fixed memory-hit/stale/conflict/incremental-index datasets with
+     symbol recall@K, index time/size/cost and old-index comparison; D14/D15
+     operational guidance and executable Gate.
+   - Verify: focused unit/contract/integration/security/replay/eval checks,
+     schema and generated artifact drift, Phase 0–3 regressions, then
+     `uv run python -m tools.phase4_gate`.
+
+### Critical path and recovery
+
+`contracts → expand-only migration → write gate/invalidation → conflict and
+usage tracking → retrieval → candidate index validation/atomic switch → eval`.
+The migration adds new tables only and downgrades by dropping only Phase 4
+tables. Index generations are immutable derived projections: failed builds or
+quality checks leave the previous active generation unchanged. Memory source
+facts and provenance use restrictive deletion and are never reconstructed from
+embeddings.
+
+### Phase 4 implementation and validation results
+
+| Area | Result | Evidence |
+| --- | --- | --- |
+| Contracts | PASS | Added typed validity, verification, Semantic/Episodic/Procedural memory, supersedes and usage contracts. Generated JSON Schema/TypeScript, Golden examples and additive compatibility checks pass. The legacy Phase 0 `MemoryRecord` remains readable but is not accepted by the Phase 4 curator. |
+| Database | PASS | Revision `20260621_1800` adds verified-only memory, source/subject, conflict, supersedes, immutable index generation/shard/edge and task usage tables. Every table has non-null `tenant_id`, forced RLS, tenant-safe FKs and restrictive provenance deletion. Empty upgrade, previous-head upgrade, downgrade/re-upgrade, metadata drift, access-plan and cross-tenant negative tests pass. |
+| Write gate and invalidation | PASS | Deterministic tool, fail-to-pass, human confirmation and repeated-procedure sources are accepted. Unverified model output, hypotheses, rejected Issues, raw Agent logs, raw Prompts and scope mismatches are rejected. Current, needs-revalidation, stale and conflict transitions are explicit and tested with commit ranges. |
+| Conflict and withdrawal | PASS | Open conflict members are excluded before ranking. Human resolution requires actor, reason and immutable source. Supersedes cycles are rejected. Memory/index task usage supports affected-task and withdrawal queries. |
+| Retrieval | PASS | Tenant/repository/branch/commit/symbol filtering precedes BM25 and optional vector scoring. Stale/revalidation/conflicted records have zero injectable hits. Vector deletion/rebuild does not modify source facts. |
+| Incremental index | PASS | Python AST shards use content hashes and parser versions; unchanged shards are reused, parser upgrades rebuild all affected shards, and unresolved calls retain method/confidence. Candidate quality failure leaves the previous active generation unchanged; rollback to an immutable non-failed generation passes. |
+| Evaluation | PASS | Fixed six-class fixture reports memory hit 1.0, stale injection 0.0, conflict detection 1.0, silent conflict selection 0, symbol recall@5 1.0, incremental rebuild ratio 0.25 versus old-index 1.0, and index time 50 ms versus 160 ms. |
+
+| Command | Result |
+| --- | --- |
+| `uv run python -m tools.phase4_gate` | PASS in 523.6 seconds, including the complete Phase 0–3 regression chain |
+| Global checks inside the regression Gate | 167 files formatted; Ruff PASS; mypy 158 files PASS; docs, OpenAPI, Python/TypeScript clients, Schema/Golden and compatibility drift PASS |
+| Global test suites | 93 unit, 100 contract, 33 integration, 1 E2E, 1 replay and 32 security passed; one Windows symlink test skipped with its existing platform reason |
+| Phase 2/3 regressions | Phase 2 contract/eval/unit/integration/security/replay and Phase 3 sandbox/supply-chain/contract/eval/unit/security all PASS |
+| Phase 4 focused Gate | 4 contract, 1 eval contract, 16 unit, 3 PostgreSQL/RLS integration and 2 security tests PASS |
+| `uv run python -m tools.migration_smoke` | PASS: downgrade to base and forward recovery through `20260621_1800` |
+| `uv run alembic check` | PASS: no new upgrade operations detected |
+
+### Phase 4 Gate conclusion
+
+- Phase 4: **PASS**.
+- Stale injection and conflict silent-selection: **zero-tolerance PASS**.
+- Phase 5: not started and not authorized by this task.

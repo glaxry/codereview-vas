@@ -1,0 +1,20 @@
+{
+  "actor_identity": "maintainer:fixture",
+  "created_at": "2026-06-20T08:00:00Z",
+  "edge_id": "00000000-0000-4000-8000-000000000036",
+  "reason": "The verified API contract replaces the Phase 0 placeholder.",
+  "repository_id": "00000000-0000-4000-8000-00000000000d",
+  "source_artifact": {
+    "artifact_id": "00000000-0000-4000-8000-000000000004",
+    "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "tool_output",
+    "media_type": "application/json",
+    "sensitivity": "internal",
+    "size_bytes": 128,
+    "tenant_id": "00000000-0000-4000-8000-000000000001"
+  },
+  "superseded_memory_id": "00000000-0000-4000-8000-000000000030",
+  "superseding_memory_id": "00000000-0000-4000-8000-000000000033",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "unexpected_phase0_field": true
+}

@@ -1,12 +1,16 @@
 from typing import Literal
 
-VerificationFailureKind = Literal["budget", "cancelled", "infrastructure", "patch", "test"]
+VerificationFailureKind = Literal[
+    "budget", "cancelled", "flaky", "infrastructure", "patch", "security", "test"
+]
 
 VERIFICATION_FAILURE_KIND_VALUES: set[VerificationFailureKind] = {
     "budget",
     "cancelled",
+    "flaky",
     "infrastructure",
     "patch",
+    "security",
     "test",
 }
 

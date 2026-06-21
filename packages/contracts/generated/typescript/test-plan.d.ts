@@ -24,7 +24,15 @@ export type CheckKind =
   | "existing_tests"
   | "regression_tests"
   | "coverage"
-  | "diff_coverage";
+  | "diff_coverage"
+  | "dependency_scan"
+  | "secret_scan"
+  | "sbom"
+  | "static_security"
+  | "touched_mutation"
+  | "property_test"
+  | "differential_test"
+  | "flaky_rerun";
 /**
  * This interface was referenced by `TestPlan`'s JSON-Schema
  * via the `definition` "TestSemantic".

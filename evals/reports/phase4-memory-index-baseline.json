@@ -1,0 +1,22 @@
+{
+  "conflict_detection_rate": 1.0,
+  "conflict_silent_selection_count": 0,
+  "dataset_source_license": "Apache-2.0 synthetic fixtures",
+  "evaluator_version": "1.0.0",
+  "incremental_rebuild_ratio": 0.25,
+  "index_size_bytes": 7168,
+  "index_time_ms": 50,
+  "indexer_version": "1.0.0",
+  "memory_hit_rate": 1.0,
+  "memory_policy_version": "1.0.0",
+  "old_index_rebuild_ratio": 1.0,
+  "old_index_time_ms": 160,
+  "parser_version": "python-ast-1.0.0",
+  "random_seed": 20260621,
+  "sample_count": 6,
+  "stale_injection_rate": 0.0,
+  "suite_id": "phase4-memory-index-smoke",
+  "suite_version": "1.0.0",
+  "symbol_recall_at_k": 1.0,
+  "top_k": 5
+}

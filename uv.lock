@@ -9,6 +9,7 @@ members = [
     "codereview-mas-code-intelligence",
     "codereview-mas-contracts",
     "codereview-mas-events",
+    "codereview-mas-memory",
     "codereview-mas-model-gateway",
     "codereview-mas-persistence",
     "codereview-mas-phase0",
@@ -151,6 +152,17 @@ requires-dist = [
 ]
 
 [[package]]
+name = "codereview-mas-memory"
+version = "1.0.0"
+source = { editable = "packages/memory" }
+dependencies = [
+    { name = "codereview-mas-contracts" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "codereview-mas-contracts", editable = "packages/contracts" }]
+
+[[package]]
 name = "codereview-mas-model-gateway"
 version = "1.0.0"
 source = { editable = "packages/model_gateway" }
@@ -193,6 +205,7 @@ dependencies = [
     { name = "codereview-mas-code-intelligence" },
     { name = "codereview-mas-contracts" },
     { name = "codereview-mas-events" },
+    { name = "codereview-mas-memory" },
     { name = "codereview-mas-model-gateway" },
     { name = "codereview-mas-persistence" },
     { name = "codereview-mas-verification" },
@@ -222,6 +235,7 @@ requires-dist = [
     { name = "codereview-mas-code-intelligence", editable = "packages/code_intelligence" },
     { name = "codereview-mas-contracts", editable = "packages/contracts" },
     { name = "codereview-mas-events", editable = "packages/events" },
+    { name = "codereview-mas-memory", editable = "packages/memory" },
     { name = "codereview-mas-model-gateway", editable = "packages/model_gateway" },
     { name = "codereview-mas-persistence", editable = "packages/persistence" },
     { name = "codereview-mas-verification", editable = "packages/verification" },

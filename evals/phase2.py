@@ -10,6 +10,9 @@ import yaml
 from codereview_mas_contracts.base import SemVer, ShortText, StrictModel
 from pydantic import Field, StringConstraints
 
+from .metrics import bootstrap_binary_interval
+from .models import ConfidenceInterval
+
 
 class PatchEvalCategory(StrEnum):
     REPAIRABLE = "repairable"
@@ -45,6 +48,9 @@ class PatchEvalManifest(StrictModel):
     version: SemVer
     dataset: ShortText
     baseline_report: ShortText
+    evaluator_version: SemVer
+    dataset_source_license: ShortText
+    random_seed: int = Field(ge=0)
     policy_version: ShortText
     verifier_image_digest: Annotated[str, StringConstraints(pattern=r"^sha256:[0-9a-f]{64}$")]
 
@@ -56,9 +62,13 @@ class PatchEvalReport(StrictModel):
     category_counts: dict[PatchEvalCategory, int]
     correct_outcomes: int = Field(ge=0)
     outcome_accuracy: float = Field(ge=0.0, le=1.0)
+    outcome_accuracy_ci: ConfidenceInterval
     mean_latency_ms: float = Field(ge=0.0)
     total_model_cost_microusd: int = Field(ge=0)
     policy_version: ShortText
+    evaluator_version: SemVer
+    dataset_source_license: ShortText
+    random_seed: int = Field(ge=0)
     verifier_image_digest: str
 
 
@@ -73,12 +83,15 @@ def build_phase2_report(
         for line in (root / manifest.dataset).read_text(encoding="utf-8").splitlines()
         if line.strip()
     )
+    if len({item.case_id for item in cases}) != len(cases):
+        raise ValueError("Phase 2 evaluation case IDs must be unique")
     categories = Counter(item.category for item in cases)
     if set(categories) != set(PatchEvalCategory) or any(
         count != 1 for count in categories.values()
     ):
         raise ValueError("Phase 2 evaluation requires exactly one case from each required class")
-    correct = sum(item.expected_outcome is item.observed_outcome for item in cases)
+    outcomes = tuple(item.expected_outcome is item.observed_outcome for item in cases)
+    correct = sum(outcomes)
     report = PatchEvalReport(
         suite_id=manifest.suite_id,
         suite_version=manifest.version,
@@ -86,9 +99,13 @@ def build_phase2_report(
         category_counts=dict(categories),
         correct_outcomes=correct,
         outcome_accuracy=correct / len(cases),
+        outcome_accuracy_ci=bootstrap_binary_interval(outcomes, manifest.random_seed),
         mean_latency_ms=sum(item.latency_ms for item in cases) / len(cases),
         total_model_cost_microusd=sum(item.model_cost_microusd for item in cases),
         policy_version=manifest.policy_version,
+        evaluator_version=manifest.evaluator_version,
+        dataset_source_license=manifest.dataset_source_license,
+        random_seed=manifest.random_seed,
         verifier_image_digest=manifest.verifier_image_digest,
     )
     return manifest, report

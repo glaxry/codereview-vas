@@ -4,9 +4,18 @@ from sqlalchemy import Engine, inspect, text
 EXPECTED_TABLES = {
     "alembic_version",
     "artifacts",
+    "code_index_edges",
+    "code_index_shards",
+    "code_index_versions",
     "event_outbox",
     "evidence_links",
     "issues",
+    "memories",
+    "memory_conflict_members",
+    "memory_conflict_sets",
+    "memory_sources",
+    "memory_subjects",
+    "memory_supersedes",
     "patch_candidates",
     "policy_decision_verifications",
     "policy_decisions",
@@ -14,6 +23,8 @@ EXPECTED_TABLES = {
     "repository_snapshots",
     "review_tasks",
     "task_events",
+    "task_index_usages",
+    "task_memory_usages",
     "tenants",
     "verification_runs",
 }
@@ -22,7 +33,7 @@ EXPECTED_TABLES = {
 def test_clean_database_is_at_alembic_head(migrated_engine: Engine) -> None:
     with migrated_engine.connect() as connection:
         assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == (
-            "20260620_0001"
+            "20260621_1800"
         )
 
 

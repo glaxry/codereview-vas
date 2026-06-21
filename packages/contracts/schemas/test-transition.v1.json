@@ -5,7 +5,8 @@
         "passed",
         "failed",
         "skipped",
-        "error"
+        "error",
+        "suspected_flaky"
       ],
       "title": "CheckStatus",
       "type": "string"

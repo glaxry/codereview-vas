@@ -7,7 +7,14 @@ export type ExitCode = number | null;
  * This interface was referenced by `CheckResult`'s JSON-Schema
  * via the `definition` "VerificationFailureKind".
  */
-export type VerificationFailureKind = "infrastructure" | "test" | "patch" | "budget" | "cancelled";
+export type VerificationFailureKind =
+  | "infrastructure"
+  | "test"
+  | "patch"
+  | "budget"
+  | "cancelled"
+  | "security"
+  | "flaky";
 /**
  * This interface was referenced by `CheckResult`'s JSON-Schema
  * via the `definition` "CheckKind".
@@ -20,7 +27,15 @@ export type CheckKind =
   | "existing_tests"
   | "regression_tests"
   | "coverage"
-  | "diff_coverage";
+  | "diff_coverage"
+  | "dependency_scan"
+  | "secret_scan"
+  | "sbom"
+  | "static_security"
+  | "touched_mutation"
+  | "property_test"
+  | "differential_test"
+  | "flaky_rerun";
 /**
  * This interface was referenced by `CheckResult`'s JSON-Schema
  * via the `definition` "ArtifactId".
@@ -48,7 +63,7 @@ export type TenantId = string;
  * This interface was referenced by `CheckResult`'s JSON-Schema
  * via the `definition` "CheckStatus".
  */
-export type CheckStatus = "passed" | "failed" | "skipped" | "error";
+export type CheckStatus = "passed" | "failed" | "skipped" | "error" | "suspected_flaky";
 /**
  * This interface was referenced by `CheckResult`'s JSON-Schema
  * via the `definition` "ToolInvocationId".

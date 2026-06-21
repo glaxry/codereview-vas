@@ -324,7 +324,7 @@ export interface components {
          * CheckKind
          * @enum {string}
          */
-        CheckKind: "patch_apply" | "syntax" | "build" | "static_analysis" | "existing_tests" | "regression_tests" | "coverage" | "diff_coverage";
+        CheckKind: "patch_apply" | "syntax" | "build" | "static_analysis" | "existing_tests" | "regression_tests" | "coverage" | "diff_coverage" | "dependency_scan" | "secret_scan" | "sbom" | "static_security" | "touched_mutation" | "property_test" | "differential_test" | "flaky_rerun";
         /** CheckResult */
         CheckResult: {
             /** Check Id */
@@ -343,7 +343,7 @@ export interface components {
          * CheckStatus
          * @enum {string}
          */
-        CheckStatus: "passed" | "failed" | "skipped" | "error";
+        CheckStatus: "passed" | "failed" | "skipped" | "error" | "suspected_flaky";
         /** CodeLocation */
         CodeLocation: {
             /** Content Hash */
@@ -689,7 +689,7 @@ export interface components {
          * VerificationFailureKind
          * @enum {string}
          */
-        VerificationFailureKind: "infrastructure" | "test" | "patch" | "budget" | "cancelled";
+        VerificationFailureKind: "infrastructure" | "test" | "patch" | "budget" | "cancelled" | "security" | "flaky";
         /**
          * VerificationId
          * Format: uuid

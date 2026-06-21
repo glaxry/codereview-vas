@@ -1,0 +1,328 @@
+{
+  "$defs": {
+    "ArtifactId": {
+      "format": "uuid",
+      "title": "ArtifactId",
+      "type": "string"
+    },
+    "ArtifactKind": {
+      "enum": [
+        "code_snapshot",
+        "context_pack",
+        "tool_output",
+        "patch",
+        "verification",
+        "report"
+      ],
+      "title": "ArtifactKind",
+      "type": "string"
+    },
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/ArtifactId"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ArtifactKind"
+        },
+        "media_type": {
+          "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$",
+          "title": "Media Type",
+          "type": "string"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/TenantId"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "artifact_id",
+        "kind",
+        "content_hash",
+        "media_type",
+        "size_bytes",
+        "sensitivity"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "MemoryId": {
+      "format": "uuid",
+      "title": "MemoryId",
+      "type": "string"
+    },
+    "MemoryLifecycleState": {
+      "enum": [
+        "current",
+        "needs_revalidation",
+        "stale",
+        "conflicted"
+      ],
+      "title": "MemoryLifecycleState",
+      "type": "string"
+    },
+    "MemorySourceKind": {
+      "enum": [
+        "tool_fact",
+        "fail_to_pass_case",
+        "human_confirmation",
+        "repeated_procedure",
+        "model_hypothesis",
+        "rejected_issue",
+        "raw_agent_log",
+        "raw_prompt"
+      ],
+      "title": "MemorySourceKind",
+      "type": "string"
+    },
+    "MemoryVerification": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_artifacts": {
+          "description": "Immutable artifacts that support the verification decision.",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Evidence Artifacts",
+          "type": "array"
+        },
+        "method": {
+          "$ref": "#/$defs/MemoryVerificationMethod",
+          "description": "Evidence method used for verification."
+        },
+        "source_kind": {
+          "$ref": "#/$defs/MemorySourceKind",
+          "description": "Origin category used by the write gate."
+        },
+        "status": {
+          "$ref": "#/$defs/MemoryVerificationStatus",
+          "description": "Explicit verification state."
+        },
+        "verified_at": {
+          "description": "UTC verification timestamp.",
+          "format": "date-time",
+          "title": "Verified At",
+          "type": "string"
+        },
+        "verifier_identity": {
+          "description": "Tool identity or human actor that verified the fact.",
+          "maxLength": 256,
+          "minLength": 3,
+          "title": "Verifier Identity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "method",
+        "source_kind",
+        "verifier_identity",
+        "verified_at",
+        "evidence_artifacts"
+      ],
+      "title": "MemoryVerification",
+      "type": "object"
+    },
+    "MemoryVerificationMethod": {
+      "enum": [
+        "deterministic_tool",
+        "fail_to_pass",
+        "human_confirmation",
+        "repeated_procedure"
+      ],
+      "title": "MemoryVerificationMethod",
+      "type": "string"
+    },
+    "MemoryVerificationStatus": {
+      "enum": [
+        "unverified",
+        "verified",
+        "rejected"
+      ],
+      "title": "MemoryVerificationStatus",
+      "type": "string"
+    },
+    "RepositoryId": {
+      "format": "uuid",
+      "title": "RepositoryId",
+      "type": "string"
+    },
+    "Sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "secret"
+      ],
+      "title": "Sensitivity",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    },
+    "ValidityRange": {
+      "additionalProperties": false,
+      "properties": {
+        "branch_scope": {
+          "description": "Repository branch or branch pattern scope.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,254}$",
+          "title": "Branch Scope",
+          "type": "string"
+        },
+        "valid_from_commit": {
+          "description": "First commit at which the fact is valid.",
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+          "title": "Valid From Commit",
+          "type": "string"
+        },
+        "valid_to_commit": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Last valid commit when the range has been closed.",
+          "title": "Valid To Commit"
+        }
+      },
+      "required": [
+        "branch_scope",
+        "valid_from_commit"
+      ],
+      "title": "ValidityRange",
+      "type": "object"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/semantic-fact/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "confidence": {
+      "description": "Calibrated confidence.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "created_at": {
+      "description": "UTC creation timestamp.",
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "created_by": {
+      "description": "Curator implementation or human actor.",
+      "maxLength": 256,
+      "minLength": 3,
+      "title": "Created By",
+      "type": "string"
+    },
+    "fact_kind": {
+      "description": "Closed-by-policy semantic fact category.",
+      "pattern": "^[a-z][a-z0-9_]{2,63}$",
+      "title": "Fact Kind",
+      "type": "string"
+    },
+    "freshness": {
+      "$ref": "#/$defs/MemoryLifecycleState",
+      "description": "Commit-aware lifecycle state."
+    },
+    "memory_id": {
+      "$ref": "#/$defs/MemoryId",
+      "description": "Stable memory identifier."
+    },
+    "repository_id": {
+      "$ref": "#/$defs/RepositoryId",
+      "description": "Owning repository."
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "description": "Memory object schema version.",
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "source_artifacts": {
+      "description": "Immutable provenance artifacts.",
+      "items": {
+        "$ref": "#/$defs/ArtifactRef"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Source Artifacts",
+      "type": "array"
+    },
+    "statement": {
+      "description": "Verified statement; never raw Agent output.",
+      "maxLength": 8192,
+      "minLength": 1,
+      "title": "Statement",
+      "type": "string"
+    },
+    "subject_fingerprints": {
+      "description": "Symbols, paths, contracts or policies affected by this memory.",
+      "items": {
+        "maxLength": 1024,
+        "minLength": 3,
+        "pattern": "^(symbol|path|contract|policy|case):[^\\r\\n]+$",
+        "type": "string"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Subject Fingerprints",
+      "type": "array"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId",
+      "description": "Owning tenant."
+    },
+    "validity": {
+      "$ref": "#/$defs/ValidityRange",
+      "description": "Commit-aware validity range."
+    },
+    "verification": {
+      "$ref": "#/$defs/MemoryVerification",
+      "description": "Verified-only write-gate evidence."
+    }
+  },
+  "required": [
+    "memory_id",
+    "tenant_id",
+    "repository_id",
+    "validity",
+    "subject_fingerprints",
+    "statement",
+    "source_artifacts",
+    "verification",
+    "confidence",
+    "freshness",
+    "created_by",
+    "created_at",
+    "fact_kind"
+  ],
+  "title": "SemanticFact",
+  "type": "object"
+}

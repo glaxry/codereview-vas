@@ -143,6 +143,7 @@ class CheckStatus(StrEnum):
     FAILED = "failed"
     SKIPPED = "skipped"
     ERROR = "error"
+    SUSPECTED_FLAKY = "suspected_flaky"
 
 
 class CheckKind(StrEnum):
@@ -154,6 +155,14 @@ class CheckKind(StrEnum):
     REGRESSION_TESTS = "regression_tests"
     COVERAGE = "coverage"
     DIFF_COVERAGE = "diff_coverage"
+    DEPENDENCY_SCAN = "dependency_scan"
+    SECRET_SCAN = "secret_scan"
+    SBOM = "sbom"
+    STATIC_SECURITY = "static_security"
+    TOUCHED_MUTATION = "touched_mutation"
+    PROPERTY_TEST = "property_test"
+    DIFFERENTIAL_TEST = "differential_test"
+    FLAKY_RERUN = "flaky_rerun"
 
 
 class VerificationFailureKind(StrEnum):
@@ -162,6 +171,8 @@ class VerificationFailureKind(StrEnum):
     PATCH = "patch"
     BUDGET = "budget"
     CANCELLED = "cancelled"
+    SECURITY = "security"
+    FLAKY = "flaky"
 
 
 class TestSemantic(StrEnum):
@@ -209,6 +220,60 @@ class MemoryFreshness(StrEnum):
 class ConflictStatus(StrEnum):
     OPEN = "open"
     RESOLVED = "resolved"
+
+
+class MemoryVerificationStatus(StrEnum):
+    UNVERIFIED = "unverified"
+    VERIFIED = "verified"
+    REJECTED = "rejected"
+
+
+class MemoryVerificationMethod(StrEnum):
+    DETERMINISTIC_TOOL = "deterministic_tool"
+    FAIL_TO_PASS = "fail_to_pass"
+    HUMAN_CONFIRMATION = "human_confirmation"
+    REPEATED_PROCEDURE = "repeated_procedure"
+
+
+class MemorySourceKind(StrEnum):
+    TOOL_FACT = "tool_fact"
+    FAIL_TO_PASS_CASE = "fail_to_pass_case"
+    HUMAN_CONFIRMATION = "human_confirmation"
+    REPEATED_PROCEDURE = "repeated_procedure"
+    MODEL_HYPOTHESIS = "model_hypothesis"
+    REJECTED_ISSUE = "rejected_issue"
+    RAW_AGENT_LOG = "raw_agent_log"
+    RAW_PROMPT = "raw_prompt"
+
+
+class MemoryLifecycleState(StrEnum):
+    CURRENT = "current"
+    NEEDS_REVALIDATION = "needs_revalidation"
+    STALE = "stale"
+    CONFLICTED = "conflicted"
+
+
+class MemoryChangeKind(StrEnum):
+    UNCHANGED = "unchanged"
+    COMPATIBLE_CHANGE = "compatible_change"
+    DELETED = "deleted"
+    CONTRACT_CHANGED = "contract_changed"
+    CONTRADICTORY_EVIDENCE = "contradictory_evidence"
+
+
+class IndexGenerationStatus(StrEnum):
+    BUILDING = "building"
+    READY = "ready"
+    ACTIVE = "active"
+    FAILED = "failed"
+    RETIRED = "retired"
+
+
+class CallEdgeResolution(StrEnum):
+    PYTHON_AST = "python_ast"
+    TREE_SITTER = "tree_sitter"
+    LEXICAL = "lexical"
+    UNRESOLVED = "unresolved"
 
 
 class EventType(StrEnum):

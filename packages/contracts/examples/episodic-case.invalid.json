@@ -1,0 +1,52 @@
+{
+  "confidence": 1.0,
+  "created_at": "2026-06-20T08:00:00Z",
+  "created_by": "memory-curator-v1",
+  "freshness": "current",
+  "issue_id": "00000000-0000-4000-8000-000000000009",
+  "memory_id": "00000000-0000-4000-8000-000000000034",
+  "repository_id": "00000000-0000-4000-8000-00000000000d",
+  "schema_version": 1,
+  "source_artifacts": [
+    {
+      "artifact_id": "00000000-0000-4000-8000-000000000004",
+      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "tool_output",
+      "media_type": "application/json",
+      "sensitivity": "internal",
+      "size_bytes": 128,
+      "tenant_id": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "statement": "The empty-token regression failed before the patch and passed after it.",
+  "subject_fingerprints": [
+    "case:empty-token-regression"
+  ],
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "unexpected_phase0_field": true,
+  "validity": {
+    "branch_scope": "main",
+    "valid_from_commit": "dddddddddddddddddddddddddddddddddddddddd",
+    "valid_to_commit": null
+  },
+  "verification": {
+    "evidence_artifacts": [
+      {
+        "artifact_id": "00000000-0000-4000-8000-000000000004",
+        "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "tool_output",
+        "media_type": "application/json",
+        "sensitivity": "internal",
+        "size_bytes": 128,
+        "tenant_id": "00000000-0000-4000-8000-000000000001"
+      }
+    ],
+    "method": "fail_to_pass",
+    "source_kind": "fail_to_pass_case",
+    "status": "verified",
+    "verified_at": "2026-06-20T08:00:00Z",
+    "verifier_identity": "verification-worker-v1"
+  },
+  "verification_id": "00000000-0000-4000-8000-00000000000b"
+}

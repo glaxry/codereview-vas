@@ -61,8 +61,20 @@ class EvalSuiteManifest(StrictModel):
     predictions: ShortText
     baseline_report: ShortText
     random_seed: int = Field(ge=0)
+    evaluator_version: SemVer
+    dataset_source_license: ShortText
+    paired_baseline_report: ShortText | None = None
     status: ShortText
     provenance: EvalProvenance
+
+
+class ConfidenceInterval(StrictModel):
+    confidence_level: float = Field(ge=0.0, le=1.0)
+    lower: float = Field(ge=0.0, le=1.0)
+    upper: float = Field(ge=0.0, le=1.0)
+    resamples: int = Field(ge=100)
+    random_seed: int = Field(ge=0)
+    method: Annotated[str, StringConstraints(pattern=r"^percentile_bootstrap$")]
 
 
 class EvalMetrics(StrictModel):
@@ -75,15 +87,31 @@ class EvalMetrics(StrictModel):
     recall: float = Field(ge=0.0, le=1.0)
     false_positive_rate: float = Field(ge=0.0, le=1.0)
     clean_pr_false_positive_rate: float = Field(ge=0.0, le=1.0)
+    precision_ci: ConfidenceInterval
+    recall_ci: ConfidenceInterval
+    clean_pr_false_positive_rate_ci: ConfidenceInterval
+
+
+class PairedComparison(StrictModel):
+    baseline_report: ShortText
+    sample_count: int = Field(ge=1)
+    precision_delta: float = Field(ge=-1.0, le=1.0)
+    recall_delta: float = Field(ge=-1.0, le=1.0)
+    clean_pr_false_positive_rate_delta: float = Field(ge=-1.0, le=1.0)
+    model_cost_microusd_delta: int
+    model_latency_ms_delta: int
 
 
 class EvalBaselineReport(StrictModel):
     suite_id: ShortText
     suite_version: SemVer
     random_seed: int
+    evaluator_version: SemVer
+    dataset_source_license: ShortText
     baseline_kind: ShortText
     provenance: EvalProvenance
     metrics: EvalMetrics
+    paired_comparison: PairedComparison | None = None
 
 
 def load_suite_manifest(path: Path) -> EvalSuiteManifest:

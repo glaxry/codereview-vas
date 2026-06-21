@@ -1,0 +1,35 @@
+{
+  "apparmor": "runtime-default-when-supported",
+  "cap_drop": ["ALL"],
+  "cpu_count": 1.0,
+  "disk_bytes": 268435456,
+  "disposable_writable_layer": true,
+  "gvisor": {
+    "production_required": true,
+    "runtime": "runsc",
+    "status": "not_available_on_docker_desktop"
+  },
+  "image": "codereview-mas-verifier:phase3",
+  "image_base_digest": "sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727",
+  "ipc": "none",
+  "memory_bytes": 536870912,
+  "network": "none",
+  "no_host_environment": true,
+  "no_host_socket": true,
+  "no_new_privileges": true,
+  "open_files_limit": 256,
+  "pids_limit": 128,
+  "read_only_root": true,
+  "rootless_daemon": {
+    "production_required": true,
+    "status": "not_enabled_on_docker_desktop"
+  },
+  "seccomp": "builtin",
+  "tmpfs": {
+    "/home/sandbox": "rw,noexec,nosuid,size=16m",
+    "/tmp": "rw,noexec,nosuid,size=32m"
+  },
+  "user": "65532:65532",
+  "wall_time_seconds": 900,
+  "workspace_mount": "rw"
+}

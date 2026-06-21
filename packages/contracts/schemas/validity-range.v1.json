@@ -1,0 +1,39 @@
+{
+  "$id": "https://schemas.codereview-mas.dev/contracts/validity-range/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "branch_scope": {
+      "description": "Repository branch or branch pattern scope.",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,254}$",
+      "title": "Branch Scope",
+      "type": "string"
+    },
+    "valid_from_commit": {
+      "description": "First commit at which the fact is valid.",
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "title": "Valid From Commit",
+      "type": "string"
+    },
+    "valid_to_commit": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Last valid commit when the range has been closed.",
+      "title": "Valid To Commit"
+    }
+  },
+  "required": [
+    "branch_scope",
+    "valid_from_commit"
+  ],
+  "title": "ValidityRange",
+  "type": "object"
+}

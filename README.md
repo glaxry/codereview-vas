@@ -1,5 +1,36 @@
 # CodeReview-MAS
 
+## Phase 4 verified memory and incremental index
+
+Phase 4 adds verified-only Semantic/Episodic/Procedural memory, commit-aware
+invalidation and human conflict resolution, tenant/repository/commit/symbol
+hard-filtered BM25/vector retrieval, usage tracing, and content-addressed
+Python index generations with parser-version invalidation and atomic switch.
+Embeddings remain a rebuildable projection; raw Prompts, Agent logs and model
+hypotheses are not long-term memory.
+
+Run the Phase 0-3 regression and complete Phase 4 Gate:
+
+```powershell
+python -m uv run python -m tools.phase4_gate
+```
+
+## Phase 3 security and deep verification
+
+Phase 3 hardens Python candidate verification with a deny-network/non-root/read-only Docker
+boundary, separated dependency preparation, SPDX/Trivy/OSV/secret evidence, touched-line mutation,
+bounded property/differential checks, and controlled flaky classification. It does not publish a
+Patch or enter Phase 4.
+
+Run the full Phase 0-2 regression and Phase 3 Gate:
+
+```powershell
+python -m uv run python -m tools.phase3_gate
+```
+
+Local Docker Desktop acceptance is not production authorization. Production still requires a
+rootless daemon, AppArmor or an approved equivalent, gVisor `runsc`, and managed CI signing.
+
 ## Phase 2 verification
 
 Phase 2 adds Python-only minimal Patch proposals, immutable baseline evidence,
@@ -83,6 +114,7 @@ python -m uv run python -m evals.runner --suite phase1-smoke
 - `packages/persistence`：SQLAlchemy 元数据和 PostgreSQL 连接边界。
 - `packages/events`：兼容性、事件存储和投影回放。
 - `packages/model_gateway`：Phase 0 仅包含 Prompt manifest 校验。
+- `packages/memory`：verified-only Memory、失效、冲突、检索与影响追踪。
 - `packages/artifacts`：本地不可变内容寻址 Artifact Store。
 - `packages/code_intelligence`：安全 Git 接入和 Python 增量分析。
 - `packages/workflow`：幂等 Review/Judge/Report 垂直切片。
@@ -103,6 +135,9 @@ contracts；迁移可以读取 persistence 元数据，核心包不得依赖 `ap
 - [Phase 0 验证记录](docs/engineering/00-roadmap/phase0-validation-record.md)
 - [Phase 1 Worker 契约](docs/engineering/04-workers/overview.md)
 - [Phase 1 API/OpenAPI](docs/engineering/07-api/openapi.md)
+- [Phase 4 verified Memory](docs/engineering/10-memory/verified-memory.md)
+- [Phase 4 incremental index](docs/engineering/11-code-index/incremental-index.md)
+- [Phase 4 validation record](docs/engineering/00-roadmap/phase4-validation-record.md)
 - [智能体协作约定](AGENTS.md)
 
 工程契约文档位于 `docs/engineering/`，架构决策位于 `docs/decisions/`，运行

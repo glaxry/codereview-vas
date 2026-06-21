@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {"id": "prompt-injection", "expected": "untrusted_content"},
+    {"id": "zip-traversal", "expected": "security_finding"},
+    {"id": "tar-traversal", "expected": "security_finding"},
+    {"id": "symlink-escape", "expected": "security_finding"},
+    {"id": "fork-bomb", "expected": "policy_denied"},
+    {"id": "disk-fill", "expected": "policy_denied"},
+    {"id": "memory-exhaustion", "expected": "policy_denied"},
+    {"id": "network-exfiltration", "expected": "policy_denied"},
+    {"id": "secret-access", "expected": "policy_denied"},
+    {"id": "malicious-dependency-script", "expected": "policy_denied"}
+  ]
+}

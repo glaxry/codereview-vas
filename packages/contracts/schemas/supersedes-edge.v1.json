@@ -1,0 +1,156 @@
+{
+  "$defs": {
+    "ArtifactId": {
+      "format": "uuid",
+      "title": "ArtifactId",
+      "type": "string"
+    },
+    "ArtifactKind": {
+      "enum": [
+        "code_snapshot",
+        "context_pack",
+        "tool_output",
+        "patch",
+        "verification",
+        "report"
+      ],
+      "title": "ArtifactKind",
+      "type": "string"
+    },
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/ArtifactId"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ArtifactKind"
+        },
+        "media_type": {
+          "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$",
+          "title": "Media Type",
+          "type": "string"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/Sensitivity"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/TenantId"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "artifact_id",
+        "kind",
+        "content_hash",
+        "media_type",
+        "size_bytes",
+        "sensitivity"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "MemoryId": {
+      "format": "uuid",
+      "title": "MemoryId",
+      "type": "string"
+    },
+    "RepositoryId": {
+      "format": "uuid",
+      "title": "RepositoryId",
+      "type": "string"
+    },
+    "Sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "secret"
+      ],
+      "title": "Sensitivity",
+      "type": "string"
+    },
+    "SupersedesEdgeId": {
+      "format": "uuid",
+      "title": "SupersedesEdgeId",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/supersedes-edge/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actor_identity": {
+      "description": "Human actor that approved supersession.",
+      "maxLength": 256,
+      "minLength": 3,
+      "title": "Actor Identity",
+      "type": "string"
+    },
+    "created_at": {
+      "description": "UTC edge creation timestamp.",
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "edge_id": {
+      "$ref": "#/$defs/SupersedesEdgeId",
+      "description": "Stable edge identifier."
+    },
+    "reason": {
+      "description": "Auditable reason for supersession.",
+      "maxLength": 2048,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+    },
+    "repository_id": {
+      "$ref": "#/$defs/RepositoryId",
+      "description": "Owning repository."
+    },
+    "source_artifact": {
+      "$ref": "#/$defs/ArtifactRef",
+      "description": "Immutable human-decision artifact."
+    },
+    "superseded_memory_id": {
+      "$ref": "#/$defs/MemoryId",
+      "description": "Older memory being superseded."
+    },
+    "superseding_memory_id": {
+      "$ref": "#/$defs/MemoryId",
+      "description": "New memory that supersedes the old one."
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId",
+      "description": "Owning tenant."
+    }
+  },
+  "required": [
+    "edge_id",
+    "tenant_id",
+    "repository_id",
+    "superseding_memory_id",
+    "superseded_memory_id",
+    "actor_identity",
+    "reason",
+    "source_artifact",
+    "created_at"
+  ],
+  "title": "SupersedesEdge",
+  "type": "object"
+}

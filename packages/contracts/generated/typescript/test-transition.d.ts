@@ -4,7 +4,7 @@
  * This interface was referenced by `TestTransition`'s JSON-Schema
  * via the `definition` "CheckStatus".
  */
-export type CheckStatus = "passed" | "failed" | "skipped" | "error";
+export type CheckStatus = "passed" | "failed" | "skipped" | "error" | "suspected_flaky";
 /**
  * This interface was referenced by `TestTransition`'s JSON-Schema
  * via the `definition` "TestSemantic".

@@ -26,7 +26,8 @@ def main() -> int:
     pytest = _tool("pytest")
     alembic = _tool("alembic")
 
-    _run("contract artifact drift", (python, "-m", "tools.generate_contracts", "--check"))
+    _run("contract artifact drift", (python, "-m", "tools.export_schemas", "--check"))
+    _run("contract compatibility", (python, "-m", "tools.check_contract_compatibility"))
     _run("evaluation fixture drift", (python, "-m", "tools.generate_eval_fixtures", "--check"))
     _run("generated TypeScript", (npm, "run", "types:check"))
     _run("documentation", (npm, "run", "docs:check"))

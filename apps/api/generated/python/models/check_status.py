@@ -1,12 +1,13 @@
 from typing import Literal
 
-CheckStatus = Literal["error", "failed", "passed", "skipped"]
+CheckStatus = Literal["error", "failed", "passed", "skipped", "suspected_flaky"]
 
 CHECK_STATUS_VALUES: set[CheckStatus] = {
     "error",
     "failed",
     "passed",
     "skipped",
+    "suspected_flaky",
 }
 
 

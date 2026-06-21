@@ -7,9 +7,20 @@
     "repairable": 1
   },
   "correct_outcomes": 5,
+  "dataset_source_license": "Apache-2.0 synthetic fixtures",
+  "evaluator_version": "1.1.0",
   "mean_latency_ms": 2467.0,
   "outcome_accuracy": 1.0,
+  "outcome_accuracy_ci": {
+    "confidence_level": 0.95,
+    "lower": 1.0,
+    "method": "percentile_bootstrap",
+    "random_seed": 20260621,
+    "resamples": 1000,
+    "upper": 1.0
+  },
   "policy_version": "phase2-policy-1",
+  "random_seed": 20260621,
   "sample_count": 5,
   "suite_id": "phase2-patch-smoke",
   "suite_version": "1.0.0",

@@ -1,0 +1,15 @@
+{
+  "allowlist_hosts": [
+    "files.pythonhosted.org",
+    "pypi.org"
+  ],
+  "cache_mount": "rw,disposable,noexec,nosuid",
+  "execute_repository_code": false,
+  "hashes_required": true,
+  "network": "egress-proxy-allowlist-only",
+  "no_host_environment": true,
+  "no_host_socket": true,
+  "no_model_credentials": true,
+  "source_mount": "ro",
+  "stage": "dependency_prepare"
+}

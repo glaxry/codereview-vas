@@ -170,10 +170,12 @@ uv run python -m tools.check_sandbox_baseline --runtime
 uv run python -m tools.check_phase2_sandbox
 uv run python -m tools.phase1_gate
 uv run python -m tools.phase2_gate
+uv run python -m tools.phase3_gate
+uv run python -m tools.phase4_gate
 ```
 
 Do not pass `--require-rootless-engine` in the local Docker Desktop workflow.
-Phase 1 and Phase 2 acceptance records are under
+Phase 1, Phase 2, Phase 3 and Phase 4 acceptance records are under
 `docs/engineering/00-roadmap/`. Production release still requires a managed CI
 signing identity and the documented gVisor boundary; Docker Desktop acceptance
 does not replace the production isolation policy.

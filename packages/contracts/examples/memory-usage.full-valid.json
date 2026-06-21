@@ -1,0 +1,28 @@
+{
+  "index_artifact": {
+    "artifact_id": "00000000-0000-4000-8000-000000000004",
+    "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "tool_output",
+    "media_type": "application/json",
+    "sensitivity": "internal",
+    "size_bytes": 128,
+    "tenant_id": "00000000-0000-4000-8000-000000000001"
+  },
+  "memory_artifact": {
+    "artifact_id": "00000000-0000-4000-8000-000000000004",
+    "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "tool_output",
+    "media_type": "application/json",
+    "sensitivity": "internal",
+    "size_bytes": 128,
+    "tenant_id": "00000000-0000-4000-8000-000000000001"
+  },
+  "memory_ids": [
+    "00000000-0000-4000-8000-000000000033"
+  ],
+  "repository_id": "00000000-0000-4000-8000-00000000000d",
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "usage_id": "00000000-0000-4000-8000-000000000037",
+  "used_at": "2026-06-20T08:00:00Z"
+}

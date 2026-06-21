@@ -190,6 +190,11 @@ class CheckResult(StrictModel):
     def validate_failure(self) -> CheckResult:
         if self.status in {CheckStatus.FAILED, CheckStatus.ERROR} and self.failure_kind is None:
             raise ValueError("failed and error checks require failure_kind")
+        if (
+            self.status is CheckStatus.SUSPECTED_FLAKY
+            and self.failure_kind is not VerificationFailureKind.FLAKY
+        ):
+            raise ValueError("suspected flaky checks require flaky failure_kind")
         if self.status is CheckStatus.PASSED and self.failure_kind is not None:
             raise ValueError("passed checks cannot have failure_kind")
         return self
@@ -325,17 +330,41 @@ class ConflictSet(StrictModel):
     status: ConflictStatus
     resolution_memory_id: MemoryId | None = None
     resolved_at: UtcDatetime | None = None
+    resolution_actor: ShortText | None = Field(
+        default=None, description="Human identity that resolved the conflict."
+    )
+    resolution_reason: NonEmptyText | None = Field(
+        default=None, description="Auditable human resolution rationale."
+    )
+    resolution_source_artifact: ArtifactRef | None = Field(
+        default=None, description="Immutable artifact containing the resolution decision."
+    )
 
     @model_validator(mode="after")
     def validate_resolution(self) -> ConflictSet:
         if len({memory_id.root for memory_id in self.memory_ids}) != len(self.memory_ids):
             raise ValueError("conflict memory_ids must be unique")
         resolved = self.status is ConflictStatus.RESOLVED
-        if resolved != (self.resolution_memory_id is not None and self.resolved_at is not None):
-            raise ValueError("resolved conflicts require resolution_memory_id and resolved_at")
         if (
             self.resolution_memory_id is not None
             and self.resolution_memory_id not in self.memory_ids
         ):
             raise ValueError("resolution_memory_id must belong to the conflict set")
+        resolution_complete = all(
+            value is not None
+            for value in (
+                self.resolution_memory_id,
+                self.resolved_at,
+                self.resolution_actor,
+                self.resolution_reason,
+                self.resolution_source_artifact,
+            )
+        )
+        if resolved != resolution_complete:
+            raise ValueError("resolved conflicts require memory, time, actor, reason and source")
+        if (
+            self.resolution_source_artifact is not None
+            and self.resolution_source_artifact.tenant_id != self.tenant_id
+        ):
+            raise ValueError("conflict resolution artifact must belong to the same tenant")
         return self

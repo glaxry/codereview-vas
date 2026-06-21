@@ -2,5 +2,8 @@ suite_id: phase2-patch-smoke
 version: 1.0.0
 dataset: evals/datasets/phase2-patch-cases-v1.jsonl
 baseline_report: evals/reports/phase2-comparison.json
+evaluator_version: 1.1.0
+dataset_source_license: Apache-2.0 synthetic fixtures
+random_seed: 20260621
 policy_version: phase2-policy-1
 verifier_image_digest: sha256:7644158b2b91e5f731bef01bb0535aef135bdc77b337f11e23c79f336324bf02

@@ -15,7 +15,7 @@ from codereview_mas_persistence.schema import (
     tenants,
     verification_runs,
 )
-from sqlalchemy import Engine, insert
+from sqlalchemy import Engine, delete, insert, select
 from sqlalchemy.exc import IntegrityError
 
 HASH = "sha256:" + "a" * 64
@@ -244,3 +244,29 @@ def test_policy_verification_links_cannot_cross_task_boundary(migrated_engine: E
                     verification_id=verification_id,
                 )
             )
+
+
+def test_candidate_delete_cannot_destroy_verification_provenance(
+    migrated_engine: Engine,
+) -> None:
+    seed = _seed(migrated_engine)
+    candidate_id = _insert_candidate(migrated_engine, seed)
+    verification_id = _insert_verification(migrated_engine, seed, candidate_id)
+
+    with pytest.raises(IntegrityError):
+        with migrated_engine.begin() as connection:
+            connection.execute(
+                delete(patch_candidates).where(
+                    patch_candidates.c.tenant_id == seed.tenant_id,
+                    patch_candidates.c.id == candidate_id,
+                )
+            )
+
+    with migrated_engine.connect() as connection:
+        remaining = connection.scalar(
+            select(verification_runs.c.id).where(
+                verification_runs.c.tenant_id == seed.tenant_id,
+                verification_runs.c.id == verification_id,
+            )
+        )
+    assert remaining == verification_id
