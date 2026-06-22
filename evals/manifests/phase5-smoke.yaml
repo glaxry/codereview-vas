@@ -1,0 +1,7 @@
+suite_id: phase5-readiness-smoke
+version: 1.0.0
+dataset: evals/datasets/phase5-readiness-cases-v1.jsonl
+baseline_report: evals/reports/phase5-readiness-baseline.json
+evaluator_version: 1.0.0
+dataset_source_license: repository-authored-fixtures
+random_seed: 20260621

@@ -1,0 +1,24 @@
+version: 1.0.0
+slos:
+  - id: review-availability
+    metric: review_success_rate
+    objective: 0.99
+    window: 30d
+    owner: platform-oncall
+  - id: review-latency
+    metric: review_duration_ms
+    percentile: 95
+    threshold: 1800000
+    window: 30d
+    owner: workflow-oncall
+  - id: projection-freshness
+    metric: projection_lag_ms
+    percentile: 95
+    threshold: 5000
+    window: 30d
+    owner: data-oncall
+  - id: actionable-quality
+    metric: actionable_issue_precision
+    objective: 0.8
+    window: 30d
+    owner: evaluation-owner

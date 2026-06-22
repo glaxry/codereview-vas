@@ -66,6 +66,14 @@ from .phase4 import (
     SupersedesEdge,
     ValidityRange,
 )
+from .phase5 import (
+    AcpActionAudit,
+    AcpActionRequest,
+    AcpNegotiationRequest,
+    AcpNegotiationResponse,
+    AcpUIEvent,
+    AcpWorkspaceRef,
+)
 from .projection import ReviewTaskProjection
 from .worker_messages import (
     AnalyzeChangesCommand,
@@ -107,6 +115,12 @@ CONTRACT_MODELS: tuple[type[BaseModel], ...] = (
     ProceduralPolicy,
     SupersedesEdge,
     MemoryUsage,
+    AcpNegotiationRequest,
+    AcpNegotiationResponse,
+    AcpWorkspaceRef,
+    AcpUIEvent,
+    AcpActionRequest,
+    AcpActionAudit,
     StartReviewCommand,
     RequestCancellationCommand,
     TaskCreatedEvent,

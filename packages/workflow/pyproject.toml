@@ -7,6 +7,7 @@ dependencies = [
   "codereview-mas-code-intelligence",
   "codereview-mas-contracts",
   "codereview-mas-model-gateway",
+  "codereview-mas-observability",
 ]
 
 [build-system]

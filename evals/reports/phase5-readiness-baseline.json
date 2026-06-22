@@ -1,0 +1,20 @@
+{
+  "dataset_source_license": "repository-authored-fixtures",
+  "evaluator_version": "1.0.0",
+  "external_side_effect_count": 0,
+  "locally_measured_count": 6,
+  "manual_approvals_required": [
+    "production deployment and traffic promotion",
+    "cloud resources and KMS secret references",
+    "external alert and notification delivery",
+    "image publication and managed CI signing identity",
+    "production-scale backup recovery and load test",
+    "rootless daemon AppArmor and gVisor runtime acceptance"
+  ],
+  "passed_count": 6,
+  "production_ready": false,
+  "random_seed": 20260621,
+  "sample_count": 6,
+  "suite_id": "phase5-readiness-smoke",
+  "suite_version": "1.0.0"
+}

@@ -2,7 +2,7 @@
 name = "codereview-mas-artifacts"
 version = "1.0.0"
 requires-python = "==3.14.4"
-dependencies = ["codereview-mas-contracts"]
+dependencies = ["codereview-mas-contracts", "codereview-mas-observability"]
 
 [build-system]
 requires = ["hatchling"]

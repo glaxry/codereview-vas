@@ -1,0 +1,39 @@
+{
+  "dataset_version": "1.0.0",
+  "environment": "windows-docker-desktop-offline-fixtures",
+  "limits": {
+    "backpressure_queue_depth": 20,
+    "max_task_cost_microusd": 2500000,
+    "reject_queue_depth": 50,
+    "system_concurrency": 8,
+    "tenant_concurrency": 2
+  },
+  "measurements": [
+    {"source":"measured","measured_at":"2026-06-21","model_input_tokens":0,"model_output_tokens":0,"sandbox_compute_ms":826,"static_compute_ms":0,"scan_compute_ms":0,"storage_byte_hours":0,"telemetry_bytes":0,"egress_bytes":0,"warm_pool_idle_ms":0},
+    {"source":"measured","measured_at":"2026-06-21","model_input_tokens":0,"model_output_tokens":0,"sandbox_compute_ms":471,"static_compute_ms":0,"scan_compute_ms":0,"storage_byte_hours":0,"telemetry_bytes":0,"egress_bytes":0,"warm_pool_idle_ms":0},
+    {"source":"measured","measured_at":"2026-06-21","model_input_tokens":0,"model_output_tokens":0,"sandbox_compute_ms":461,"static_compute_ms":0,"scan_compute_ms":0,"storage_byte_hours":0,"telemetry_bytes":0,"egress_bytes":0,"warm_pool_idle_ms":0},
+    {"source":"measured","measured_at":"2026-06-21","model_input_tokens":0,"model_output_tokens":0,"sandbox_compute_ms":457,"static_compute_ms":0,"scan_compute_ms":0,"storage_byte_hours":0,"telemetry_bytes":0,"egress_bytes":0,"warm_pool_idle_ms":0},
+    {"source":"measured","measured_at":"2026-06-21","model_input_tokens":0,"model_output_tokens":0,"sandbox_compute_ms":436,"static_compute_ms":0,"scan_compute_ms":0,"storage_byte_hours":0,"telemetry_bytes":0,"egress_bytes":0,"warm_pool_idle_ms":0},
+    {"source":"measured","measured_at":"2026-06-21","model_input_tokens":0,"model_output_tokens":0,"sandbox_compute_ms":437,"static_compute_ms":0,"scan_compute_ms":0,"storage_byte_hours":0,"telemetry_bytes":0,"egress_bytes":0,"warm_pool_idle_ms":0},
+    {"source":"measured","measured_at":"2026-06-21","model_input_tokens":0,"model_output_tokens":0,"sandbox_compute_ms":488,"static_compute_ms":0,"scan_compute_ms":0,"storage_byte_hours":0,"telemetry_bytes":0,"egress_bytes":0,"warm_pool_idle_ms":0},
+    {"source":"measured","measured_at":"2026-06-21","model_input_tokens":0,"model_output_tokens":0,"sandbox_compute_ms":504,"static_compute_ms":0,"scan_compute_ms":0,"storage_byte_hours":0,"telemetry_bytes":0,"egress_bytes":0,"warm_pool_idle_ms":0},
+    {"source":"measured","measured_at":"2026-06-21","model_input_tokens":0,"model_output_tokens":0,"sandbox_compute_ms":443,"static_compute_ms":0,"scan_compute_ms":0,"storage_byte_hours":0,"telemetry_bytes":0,"egress_bytes":0,"warm_pool_idle_ms":0},
+    {"source":"measured","measured_at":"2026-06-21","model_input_tokens":0,"model_output_tokens":0,"sandbox_compute_ms":492,"static_compute_ms":0,"scan_compute_ms":0,"storage_byte_hours":0,"telemetry_bytes":0,"egress_bytes":0,"warm_pool_idle_ms":0},
+    {"source":"assumed","measured_at":"2026-06-21","model_input_tokens":7800,"model_output_tokens":1100,"sandbox_compute_ms":210000,"static_compute_ms":16000,"scan_compute_ms":32000,"storage_byte_hours":1400000,"telemetry_bytes":48000,"egress_bytes":0,"warm_pool_idle_ms":0},
+    {"source":"assumed","measured_at":"2026-06-21","model_input_tokens":13000,"model_output_tokens":2000,"sandbox_compute_ms":360000,"static_compute_ms":27000,"scan_compute_ms":49000,"storage_byte_hours":2400000,"telemetry_bytes":68000,"egress_bytes":0,"warm_pool_idle_ms":0},
+    {"source":"assumed","measured_at":"2026-06-21","model_input_tokens":24000,"model_output_tokens":4100,"sandbox_compute_ms":780000,"static_compute_ms":59000,"scan_compute_ms":105000,"storage_byte_hours":5600000,"telemetry_bytes":138000,"egress_bytes":0,"warm_pool_idle_ms":0}
+  ],
+  "prices": {
+    "currency": "USD",
+    "egress_byte_microusd": 0,
+    "input_token_microusd": 2,
+    "output_token_microusd": 8,
+    "price_date": "2026-06-21",
+    "sandbox_ms_microusd": 1,
+    "scan_ms_microusd": 1,
+    "static_ms_microusd": 1,
+    "storage_byte_hour_microusd": 0,
+    "telemetry_byte_microusd": 0,
+    "warm_pool_idle_ms_microusd": 0
+  }
+}

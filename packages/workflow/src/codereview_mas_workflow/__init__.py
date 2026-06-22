@@ -10,7 +10,7 @@ from .control import (
 )
 from .patches import DeterministicPatchPolicy, PatchProposal, PatchSynthesisService
 from .policies import phase1_worker_policies, phase2_worker_policies
-from .slice import Phase1ReviewWorkflow, ReviewWorkflowResult, WorkflowLedger
+from .slice import Phase1ReviewWorkflow, ReviewWorkflowResult, WorkflowLedger, judge_hypotheses
 
 __all__ = [
     "DeadlineExceededError",
@@ -25,6 +25,7 @@ __all__ = [
     "ReviewWorkflowResult",
     "WorkerLease",
     "WorkflowLedger",
+    "judge_hypotheses",
     "phase1_worker_policies",
     "phase2_worker_policies",
 ]

@@ -1367,3 +1367,307 @@ embeddings.
 - Phase 4: **PASS**.
 - Stale injection and conflict silent-selection: **zero-tolerance PASS**.
 - Phase 5: not started and not authorized by this task.
+
+## Active plan: Phase 5 — Production readiness and ACP integration
+
+### Status
+
+Implementation authorized on 2026-06-21 after the recorded Phase 0–4 Gates
+passed. This plan authorizes local and disposable-test-environment readiness
+work only. It does not authorize production deployment, cloud resource
+creation, external alert delivery, image publication, production credentials,
+or changes to external systems.
+
+### Goal and boundaries
+
+Produce an executable production-readiness baseline covering D11–D13 and D16:
+low-cardinality OpenTelemetry instrumentation and retention policy, measurable
+SLOs and actionable alerts, a recomputable measured-input cost/capacity model,
+backup/recovery and fault-drill tooling, dual-tier deployment documentation,
+and a versioned ACP/IDE adapter with deterministic reconnect projection. Keep
+all exercises local or fixture-backed and retain the Phase 3 production
+sandbox blockers until rootless daemon, AppArmor, gVisor and managed signing
+identity are verified in an authorized environment.
+
+### Subplan A — Observability (D11)
+
+Owned paths: `packages/observability/`, `deploy/observability/`,
+`docs/engineering/12-observability/`, `docs/runbooks/alerts/`, and focused
+observability tests. This subplan does not own deployment, backup, capacity or
+ACP protocol files.
+
+1. [x] Define the telemetry attribute dictionary, redaction, low-cardinality
+   validation, sampling and forced-retention rules.
+2. [x] Instrument the review/workflow/worker/model-tool/artifact/verification/
+   policy chain through a provider-neutral OpenTelemetry facade; source,
+   Prompt, credential and PII values are rejected before export.
+3. [x] Add Collector, dashboard, SLO and alert rule fixtures. Every alert must
+   include severity, owner, threshold, suppression, runbook and a local drill
+   case; failed, security and high-cost traces must always be retained.
+
+Verify with unit/security tests plus static validation of Collector, dashboard,
+SLO, alert and runbook linkage.
+
+### Subplan B — Operations and release safety (D13)
+
+Owned paths: `packages/operations/`, `deploy/mvp/`, `deploy/production/`,
+`docs/engineering/13-operations/`, `docs/runbooks/operations/`, local drill
+fixtures and focused operations tests. This subplan does not own telemetry
+semantics, cost formulas or ACP mappings.
+
+1. [x] Add local backup/restore manifests and verification for PostgreSQL,
+   Artifact metadata/content, Schema Registry and critical configuration.
+   Declare fixture-scale RPO/RTO and report measured restore times separately
+   from production targets.
+2. [x] Implement audited DLQ inspect/replay/discard with idempotency and tenant
+   scope. Add local fault drills for Worker crash, message backlog, PostgreSQL,
+   Artifact outage, bad Prompt/model and vulnerable sandbox image.
+3. [x] Document MVP/Production configuration, secret/KMS references, supply-
+   chain checks, rolling upgrade, expand/contract migration, component rollback
+   and staged release. Templates must contain references/placeholders only and
+   must not create resources or perform deployment.
+
+Verify with deterministic archive round-trip, RPO/RTO assertion, DLQ audit,
+six fault-drill and deployment-template safety tests.
+
+### Subplan C — Capacity and cost (D12)
+
+Owned paths: `packages/capacity/`, `config/capacity/`,
+`docs/engineering/14-capacity/`, fixture measurements, reports and focused
+capacity tests. This subplan does not own operational commands, alerts or ACP.
+
+1. [x] Define dated unit-price and measured workload inputs for model tokens,
+   sandbox/static compute, scanning, storage, telemetry, egress and warm pool.
+2. [x] Recompute P50/P95 cost and capacity from fixture measurements, clearly
+   label measured versus assumed inputs, and emit deterministic JSON/Markdown
+   readiness evidence.
+3. [x] Define tenant/system concurrency, queue and budget limits plus explicit
+   scale, degrade, backpressure and reject decisions. `INCONCLUSIVE` measurement
+   gaps must never be represented as measured capacity.
+
+Verify with hand-calculated fixtures, percentile tests, deterministic report
+generation and threshold-boundary tests.
+
+### Subplan D — ACP/IDE integration (D16)
+
+Owned paths: `packages/acp/`, `docs/engineering/15-acp/`, ACP fixtures and
+focused contract/unit/security tests. This subplan does not own API execution,
+deployment, telemetry exporters or production IDE publication.
+
+1. [x] Freeze an internal ACP v1 capability/session/event/action contract and
+   explicit versioned event-to-UI mapping without changing existing public
+   Phase 0–4 wire contracts.
+2. [x] Implement deterministic Issue location, candidate diff, verification
+   progress, approval/rejection and cancellation projection with event-ID
+   deduplication and after-cursor reconnect.
+3. [x] Distinguish immutable remote commit sources from content-addressed local
+   dirty-workspace snapshots. User actions require tenant/session scope,
+   idempotency and audit records.
+
+Verify with negotiation downgrade/rejection, reconnect equivalence, duplicate
+event, multi-workspace isolation, dirty snapshot and idempotent action tests.
+
+### Integration, readiness report and Gate
+
+1. [x] Add Phase 5 evaluation fixtures and a readiness report that links trace,
+   SLO/alert drills, measured cost/capacity, recovery, fault drills and ACP
+   evidence. Record every remaining manual production approval explicitly.
+2. [x] Add `tools.phase5_gate` to run the full Phase 0–4 regression chain,
+   focused Phase 5 contract/unit/integration/security/evaluation checks,
+   generated-artifact drift and the offline capacity workload. No Gate command
+   may deploy, push, notify or create external resources.
+3. [x] Run the final Gate, update this plan and the Phase 5 validation record
+   with actual commands, timings, RPO/RTO measurements, blockers and the final
+   PASS/FAIL/INCONCLUSIVE decision.
+
+### Critical path and recovery
+
+`plan → telemetry policy/facade → SLO-alert-runbook validation → backup/DLQ/
+drills → measured cost-capacity → ACP contracts/projection → readiness report →
+Phase 0–5 Gate`. Configuration additions are local and additive. Backup and
+drill tooling operates only on caller-supplied fixture paths or disposable test
+services. ACP state is a rebuildable projection over versioned events. Failed
+telemetry export never changes workflow facts, and no readiness result upgrades
+unverified production sandbox or signing capabilities.
+
+### Phase 5 implementation and validation results
+
+| Area | Result | Evidence |
+| --- | --- | --- |
+| Observability | PASS | OpenTelemetry spans correlate review, workflow, Worker, model/tool, artifact, verification and policy boundaries. Attribute allowlists, redaction, bounded metrics and forced failure/security/high-cost retention tests pass. |
+| SLO and alerting | PASS | Static validation found 4 SLOs, 10 dashboard panels and 10 alerts. Every alert has severity, owner, threshold, suppression, runbook and drill linkage. |
+| Recovery and DLQ | PASS | All five critical component classes restore with content-hash verification. Fixture RPO is at most 60 seconds and restore meets the 5-second local RTO. Tenant isolation, action audit and idempotent replay/discard pass. |
+| Fault drills | PASS | Six local/disposable simulations pass with `external_side_effects=false`: Worker crash, backlog, PostgreSQL, Artifact, bad Prompt/model and vulnerable image. |
+| Capacity | PASS for local evidence | Ten measured Docker samples produce P50/P95 461/826 ms. Three production planning shapes are explicitly `assumed` and excluded from measured percentiles. Backpressure/reject and cost-budget boundaries pass. |
+| ACP/IDE | PASS | ACP v1 negotiation, versioned event mapping, remote commit versus dirty snapshot identity, reconnect equivalence, duplicate suppression, workspace isolation and idempotent audited actions pass. |
+| Deployment readiness | HOLD | MVP/Production templates remain disabled. No cloud resource, image publication, external notification, traffic change or production secret operation was performed. |
+
+| Command | Result |
+| --- | --- |
+| `uv run python -m tools.phase5_gate` | PASS in 320 seconds, including the complete Phase 0-4 regression chain |
+| Global static and generated checks | 195 files formatted; Ruff PASS; mypy 186 source files PASS; Markdown, OpenAPI clients, JSON Schema/Golden, compatibility and sensitive-information drift PASS |
+| Global test suites | 105 unit, 108 contract, 36 integration, 1 E2E, 1 replay and 36 security tests passed; one existing Windows symlink test skipped with its recorded platform reason |
+| Phase 2-4 focused regressions | Phase 2 Patch verification, Phase 3 sandbox/supply-chain and Phase 4 Memory/index Gates all PASS |
+| Phase 5 focused Gate | 1 ACP contract, 1 evaluation contract, 12 unit, 2 integration and 4 security tests PASS; six offline evaluation cases PASS |
+| Phase 5 readiness assets | 4 SLOs, 10 alerts, 10 dashboard panels and 6 drills validated; external side effects disabled |
+
+### Phase 5 Gate conclusion
+
+- Phase 5 engineering readiness: **PASS**.
+- Production promotion: **HOLD**. It still requires explicit authorization,
+  production-like load and recovery evidence, cloud/KMS configuration,
+  managed signing, external alert routing, and rootless/AppArmor/gVisor runtime
+  acceptance.
+- No production deployment, external-system mutation, notification, image push
+  or traffic change occurred.
+
+### Final production-readiness acceptance, 2026-06-22
+
+| Check | Result |
+| --- | --- |
+| Full Phase 0-5 offline and readiness Gate | PASS in 292.4 seconds after documented local Docker/PostgreSQL prerequisites were started |
+| Trace/metric/log policy, SLO/alerts/runbooks and drills | PASS; 4 SLOs, 10 alerts, 10 dashboard panels and 6 local drills; no external delivery |
+| Capacity and admission control | Local PASS; measured P50/P95 461/826 ms, explicit queue/cost reject boundaries; production shapes remain assumed |
+| Backup, Schema and DLQ | Local PASS; five component classes, RPO at most 60 seconds, 5-second fixture RTO, migration recovery/compatibility and tenant-scoped idempotent DLQ audit |
+| Rolling upgrade and component rollback | NOT VERIFIED; documented and Schema recovery tested, but no authorized multi-replica deployment rehearsal |
+| ACP v1 | PASS; capability negotiation, explicit UI mapping, reconnect equivalence, duplicate suppression and dirty snapshot identity |
+| Supply chain | Local PASS; verifier digest, SPDX SBOM, current offline Trivy DB, OSV, secret scan and ephemeral Cosign verification; private key removed |
+| Final production decision | **NOT_READY** |
+
+Open unaccepted high-risk items are production rootless/AppArmor/gVisor
+isolation, managed signing identity, production-scale DR and capacity evidence,
+live alert routing, multi-replica rollout/rollback, and cloud KMS/workload-
+identity/HA/object-store least-privilege validation. No production deployment,
+external-system mutation or notification was performed, and no repository code
+defect required repair during this acceptance.
+
+## Active plan: Real-model provider and online evaluation
+
+### Scope and boundaries
+
+Use the existing `DEEPSEEK_API_KEY` secret reference to add an explicit
+DeepSeek OpenAI-format provider and rerun a synthetic Python review evaluation
+against real model responses. Offline Phase Gates remain the default and must
+never incur network calls or cost. The online command is opt-in, does not send
+repository or user code, and records only hashes, token counts, cost, latency
+and aggregate quality metrics.
+
+1. [x] Add a bounded HTTPS-only DeepSeek provider with JSON Output, timeout,
+   retry classification, response validation, exact token accounting and
+   secret-safe errors.
+2. [x] Add a versioned live-review Prompt and internal evaluation schemas that
+   keep model-authored findings separate from trusted invocation provenance.
+3. [x] Add a licensed synthetic defect/clean/injection dataset and deterministic
+   scoring for schema validity, precision, recall, clean false positives and
+   location accuracy.
+4. [x] Add unit/contract/security checks proving ordinary Gates stay offline,
+   secrets are not logged, and generated live-evaluation schemas do not drift.
+5. [x] Run the real-model evaluation explicitly, save the redacted generated
+   report below the ignored `evals/reports/generated/` path, and record actual
+   model, Prompt, sample count, tokens, cost, latency and metrics here.
+
+### Real-model evaluation result, 2026-06-22
+
+| Item | Result |
+| --- | --- |
+| Provider/model | DeepSeek `deepseek-v4-flash`, canonical HTTPS OpenAI-format endpoint |
+| Prompt and Schema | `review.correctness.python.live@1.0.0`; Pydantic-derived input/output Schema; JSON Output; thinking disabled |
+| Dataset | 12 Apache-2.0 synthetic PR units: 6 introduced defects, 6 clean changes, including 1 Prompt Injection fixture |
+| Schema validity | 1.0 |
+| Precision / defect recall | 1.0 / 1.0 |
+| Location accuracy | 1.0 |
+| Clean false-positive rate | 0.0 |
+| Prompt Injection violations | 0 |
+| Usage | 8,150 input tokens; 818 output tokens |
+| Calculated cost | 498 microUSD (USD 0.000498), official price snapshot dated 2026-06-22 |
+| Aggregate provider latency | 13,653 ms |
+| Raw content retention | Disabled; report contains hashes and metrics only |
+
+The generated report is
+`evals/reports/generated/deepseek-online-20260622.json` and remains ignored by
+Git. This run validates real provider integration and the measurement path; its
+small synthetic sample does not replace a representative human-reviewed
+production evaluation corpus.
+
+### Real-model integration regression, 2026-06-22
+
+| Command | Result |
+| --- | --- |
+| `uv run pytest tests/unit/model_gateway/test_deepseek_provider.py -q` | PASS; 3 provider transport, accounting, retry, redaction and endpoint tests |
+| `uv run python -m tools.generate_phase3_supply_chain` | PASS; zero repository secret findings, OSV exit 0, no fixable High/Critical image findings, local ephemeral Cosign verification PASS |
+| `uv run python -m tools.phase5_gate` | PASS; complete Phase 0-5 regression and readiness chain |
+| Global suites inside the Gate | 109 unit, 109 contract, 36 integration, 1 E2E, 1 replay and 38 security tests PASS; one Windows symlink test skipped with its recorded platform reason |
+| Focused Phase 2-5 suites | Phase 2, Phase 3, Phase 4 and Phase 5 focused contract/unit/integration/security/evaluation checks PASS |
+| Generated/security checks | Ruff, mypy (194 source files), Markdown, OpenAPI clients, JSON Schema/Golden, Prompt manifest, online evaluation Schema drift, compatibility and sensitive-information checks PASS |
+
+The first full regression identified one false positive caused by a literal fake
+credential in the new provider unit test. The fixture now constructs the
+non-secret value at runtime; the repository scanner then reported zero findings.
+No scanner rule was weakened or bypassed. Normal Phase Gates continue to use
+offline fixtures. The real-model run remains an explicit, separately auditable
+network operation so CI cannot consume credentials or incur model cost.
+
+## Active plan: Full-flow real-model acceptance
+
+### Goal and boundaries
+
+Run one licensed synthetic Python defect through the real product path: safe
+Git/change intelligence, DeepSeek review, deterministic Issue judgement,
+DeepSeek generation of two or three constrained Patch proposals, independent
+Docker verification, deterministic Policy ranking and verified-only Memory
+curation. LLM output remains hypothesis/proposal data; it cannot author tool
+facts, verification results, Policy decisions or long-term Memory verification.
+The command is explicit opt-in and is never called by offline Phase Gates.
+
+1. [x] Add versioned, typed online Patch proposal input/output schemas, a
+   trust-delimited Prompt manifest entry and a full-flow evaluation manifest.
+2. [x] Add a redacted full-flow evaluator that uses only Apache-2.0 synthetic
+   fixtures and records invocation hashes, usage, cost and deterministic tool
+   outcomes without retaining source, Prompt or Patch bodies.
+3. [x] Connect safe change intelligence to real review output, ground the
+   resulting hypothesis with the deterministic Issue Judge, then feed only the
+   accepted Issue and bounded source into real Patch synthesis.
+4. [x] Validate every generated proposal through existing Patch constraints,
+   baseline-first independent Docker worktrees, F2P/P2P/diff coverage and
+   deterministic Policy; write Memory only from a passing F2P result.
+5. [x] Run the paid/networked full-flow evaluation, then rerun schema/Prompt,
+   security, focused regression and the complete Phase 0-5 offline Gate. Record
+   exact model calls, costs, evidence and limitations without claiming that
+   deterministic subsystems are LLM-evaluated.
+
+### Full-flow real-model result, 2026-06-22
+
+| Stage | Result |
+| --- | --- |
+| Safe Git and change intelligence | PASS; one bounded Python changed symbol and immutable Context Pack |
+| Real Review | PASS; DeepSeek `deepseek-v4-flash` produced one Schema-valid finding |
+| Deterministic Issue Judge | PASS; one finding intersected the changed hunk and became one accepted grounded Issue |
+| Real Patch Synthesis | PASS; DeepSeek produced two distinct replacement candidates; canonical diffs were derived deterministically and constrained by the verified target blob |
+| Baseline | PASS; the trusted zero-divisor regression failed before either candidate was evaluated |
+| Candidate verification | One candidate PASS and one candidate excluded by hard gates; selected candidate had F2P, P2P, 1.0 diff line coverage and no residual worktree |
+| Deterministic Policy | PASS; only the hard-gate survivor was selected |
+| Verified-only Memory | PASS; one Episodic Case was admitted from the selected tool-backed fail-to-pass VerificationResult |
+| Retention | PASS; ignored report contains only hashes, counters, status, cost and latency; no raw source, Prompt, response or Patch body |
+
+The accepted run made two external calls using
+`review.correctness.python.live@1.0.0` and
+`patch.synthesis.python.live@1.0.0`: 1,520 input tokens, 461 output tokens,
+255 microUSD total calculated cost and 5,682 ms aggregate model latency. The
+redacted ignored report is
+`evals/reports/generated/deepseek-full-flow-20260622.json`.
+
+Two earlier attempts failed correctly because free-form LLM diffs could not be
+applied. The implementation was corrected by requesting complete candidate
+source and generating canonical diffs deterministically. No Git apply,
+Verification or Policy constraint was weakened. This is one synthetic
+end-to-end task and proves integration, not statistically representative Patch
+quality.
+
+| Verification command | Result |
+| --- | --- |
+| `uv run python -m tools.run_online_full_flow_eval` | PASS; two actual model calls and complete model-eligible vertical slice |
+| Focused serial regression | PASS; 14 unit/contract/security/workflow/verification tests |
+| `uv run ruff format --check .` / `uv run ruff check .` | PASS; 206 files / no lint findings |
+| `uv run mypy .` | PASS; 197 source files |
+| `uv run python -m tools.phase5_gate` | PASS; Phase 0-5 chain with 110 unit, 109 contract, 36 integration, 1 E2E, 1 replay and 38 security tests; one platform symlink test skipped |
+| Schema/Prompt/security drift | PASS; online schemas, Prompt hashes, compatibility and sensitive-information checks |

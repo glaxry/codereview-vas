@@ -85,6 +85,14 @@ from .phase4 import (
     SupersedesEdge,
     ValidityRange,
 )
+from .phase5 import (
+    AcpActionAudit,
+    AcpActionRequest,
+    AcpNegotiationRequest,
+    AcpNegotiationResponse,
+    AcpUIEvent,
+    AcpWorkspaceRef,
+)
 from .projection import ReviewTaskProjection
 from .worker_messages import (
     AnalyzeChangesCommand,
@@ -104,6 +112,12 @@ from .worker_messages import (
 __version__ = "1.0.0"
 
 __all__ = [
+    "AcpActionAudit",
+    "AcpActionRequest",
+    "AcpNegotiationRequest",
+    "AcpNegotiationResponse",
+    "AcpUIEvent",
+    "AcpWorkspaceRef",
     "AnalyzeChangesCommand",
     "ArtifactRef",
     "Budget",

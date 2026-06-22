@@ -14,6 +14,10 @@ dependencies = [
   "codereview-mas-persistence",
   "codereview-mas-workflow",
   "codereview-mas-verification",
+  "codereview-mas-observability",
+  "codereview-mas-operations",
+  "codereview-mas-capacity",
+  "codereview-mas-acp",
   "codereview-mas-api",
   "codereview-mas-worker",
   "fastapi>=0.116,<1",
@@ -46,6 +50,10 @@ members = [
   "packages/persistence",
   "packages/workflow",
   "packages/verification",
+  "packages/observability",
+  "packages/operations",
+  "packages/capacity",
+  "packages/acp",
   "apps/api",
   "apps/worker",
 ]
@@ -60,6 +68,10 @@ codereview-mas-memory = { workspace = true }
 codereview-mas-persistence = { workspace = true }
 codereview-mas-workflow = { workspace = true }
 codereview-mas-verification = { workspace = true }
+codereview-mas-observability = { workspace = true }
+codereview-mas-operations = { workspace = true }
+codereview-mas-capacity = { workspace = true }
+codereview-mas-acp = { workspace = true }
 codereview-mas-api = { workspace = true }
 codereview-mas-worker = { workspace = true }
 
@@ -102,6 +114,10 @@ source = [
   "codereview_mas_persistence",
   "codereview_mas_workflow",
   "codereview_mas_verification",
+  "codereview_mas_observability",
+  "codereview_mas_operations",
+  "codereview_mas_capacity",
+  "codereview_mas_acp",
   "codereview_mas_api",
   "codereview_mas_worker",
 ]

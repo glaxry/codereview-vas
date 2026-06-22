@@ -28,6 +28,7 @@ from codereview_mas_contracts import (
     VerificationResult,
 )
 from codereview_mas_contracts.enums import ArtifactKind
+from codereview_mas_observability import SpanName, Telemetry
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,10 +149,45 @@ class PathSuffix:
 
 
 class DeterministicPatchPolicy:
-    def __init__(self, *, policy_version: str) -> None:
+    def __init__(self, *, policy_version: str, telemetry: Telemetry | None = None) -> None:
         self._version = policy_version
+        self._telemetry = telemetry
 
     def decide(
+        self,
+        *,
+        tenant_id: TenantId,
+        repository_id: RepositoryId,
+        task_id: TaskId,
+        results: Sequence[VerificationResult],
+        changed_lines: Mapping[str, int],
+    ) -> PolicyDecision:
+        if self._telemetry is None:
+            return self._decide(
+                tenant_id=tenant_id,
+                repository_id=repository_id,
+                task_id=task_id,
+                results=results,
+                changed_lines=changed_lines,
+            )
+        with self._telemetry.span(
+            SpanName.POLICY,
+            attributes={
+                "tenant.id": str(tenant_id),
+                "repo.id": str(repository_id),
+                "task.id": str(task_id),
+                "policy.version": self._version,
+            },
+        ):
+            return self._decide(
+                tenant_id=tenant_id,
+                repository_id=repository_id,
+                task_id=task_id,
+                results=results,
+                changed_lines=changed_lines,
+            )
+
+    def _decide(
         self,
         *,
         tenant_id: TenantId,

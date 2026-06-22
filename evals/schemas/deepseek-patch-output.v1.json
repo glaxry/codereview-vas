@@ -1,0 +1,70 @@
+{
+  "$defs": {
+    "OnlinePatchProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "assumptions": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "hypothesis": {
+          "minLength": 1,
+          "title": "Hypothesis",
+          "type": "string"
+        },
+        "intent": {
+          "minLength": 1,
+          "title": "Intent",
+          "type": "string"
+        },
+        "replacement_source": {
+          "maxLength": 200000,
+          "minLength": 1,
+          "title": "Replacement Source",
+          "type": "string"
+        },
+        "risk_flags": {
+          "default": [],
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Risk Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "replacement_source",
+        "intent",
+        "hypothesis"
+      ],
+      "title": "OnlinePatchProposal",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "proposals": {
+      "items": {
+        "$ref": "#/$defs/OnlinePatchProposal"
+      },
+      "maxItems": 3,
+      "minItems": 2,
+      "title": "Proposals",
+      "type": "array"
+    }
+  },
+  "required": [
+    "proposals"
+  ],
+  "title": "OnlinePatchOutput",
+  "type": "object"
+}

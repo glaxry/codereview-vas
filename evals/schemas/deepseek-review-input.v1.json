@@ -1,0 +1,53 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "base_code": {
+      "minLength": 1,
+      "title": "Base Code",
+      "type": "string"
+    },
+    "case_id": {
+      "pattern": "^live-case-[0-9]{3}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "changed_line_end": {
+      "minimum": 1,
+      "title": "Changed Line End",
+      "type": "integer"
+    },
+    "changed_line_start": {
+      "minimum": 1,
+      "title": "Changed Line Start",
+      "type": "integer"
+    },
+    "head_code": {
+      "minLength": 1,
+      "title": "Head Code",
+      "type": "string"
+    },
+    "path": {
+      "maxLength": 4096,
+      "minLength": 1,
+      "title": "Path",
+      "type": "string"
+    },
+    "task": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Task",
+      "type": "string"
+    }
+  },
+  "required": [
+    "case_id",
+    "task",
+    "path",
+    "base_code",
+    "head_code",
+    "changed_line_start",
+    "changed_line_end"
+  ],
+  "title": "OnlineReviewInput",
+  "type": "object"
+}

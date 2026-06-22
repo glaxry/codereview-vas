@@ -1,5 +1,16 @@
 """Prompt manifest and structured model gateway boundaries."""
 
+from .deepseek import (
+    DeepSeekPricing,
+    DeepSeekProvider,
+    DeepSeekProviderError,
+    DeepSeekRequestError,
+    DeepSeekResponseError,
+    DeepSeekTransportError,
+    HttpResponse,
+    HttpTransport,
+    UrllibHttpTransport,
+)
 from .gateway import (
     InvocationMetadata,
     InvocationResult,
@@ -22,6 +33,14 @@ from .prompt_manifest import (
 __version__ = "1.0.0"
 
 __all__ = [
+    "DeepSeekPricing",
+    "DeepSeekProvider",
+    "DeepSeekProviderError",
+    "DeepSeekRequestError",
+    "DeepSeekResponseError",
+    "DeepSeekTransportError",
+    "HttpResponse",
+    "HttpTransport",
     "InvocationMetadata",
     "InvocationResult",
     "ModelBudgetExceededError",
@@ -34,6 +53,7 @@ __all__ = [
     "ProviderResponse",
     "StaticFakeProvider",
     "StructuredOutputError",
+    "UrllibHttpTransport",
     "load_prompt_manifest",
     "validate_prompt_manifest",
 ]

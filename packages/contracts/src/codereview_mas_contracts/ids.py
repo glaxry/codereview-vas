@@ -121,3 +121,11 @@ class ReportId(Uuid4Id):
 
 class WorkerRunId(Uuid4Id):
     pass
+
+
+class AcpSessionId(Uuid4Id):
+    pass
+
+
+class AcpActionId(Uuid4Id):
+    pass

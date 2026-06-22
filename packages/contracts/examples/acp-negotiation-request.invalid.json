@@ -1,0 +1,11 @@
+{
+  "client_name": "fixture-ide",
+  "requested_capabilities": [
+    "task_create",
+    "reconnect"
+  ],
+  "supported_versions": [
+    "1.0.0"
+  ],
+  "unexpected_phase0_field": true
+}

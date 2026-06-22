@@ -1,5 +1,38 @@
 # CodeReview-MAS
 
+## Phase 5 production-readiness baseline
+
+Phase 5 adds privacy-safe OpenTelemetry correlation, SLO/dashboard/alert
+fixtures with linked runbooks, reproducible local backup and DLQ workflows,
+measured-input cost/capacity evidence, six local fault drills, disabled
+MVP/Production deployment templates, and a versioned ACP v1 projection with
+idempotent reconnect. It does not deploy, publish images, create cloud
+resources, deliver external alerts, or authorize production promotion.
+
+Run all historical Gates and the Phase 5 engineering-readiness Gate:
+
+```powershell
+uv run python -m tools.phase5_gate
+```
+
+The resulting PASS is an engineering-readiness result only. Production
+promotion remains blocked on the explicitly listed human and environment
+approvals in the Phase 5 readiness report.
+
+Real-model evaluation is separate and opt-in. With `DEEPSEEK_API_KEY` present
+in the environment or ignored local `.env`, run:
+
+```powershell
+uv run python -m tools.run_online_model_eval
+uv run python -m tools.run_online_full_flow_eval
+```
+
+These paid commands send only checked-in synthetic evaluation fixtures. The
+first measures review quality across 12 PR units. The second runs a complete
+model-eligible vertical slice: real review, deterministic Issue judgement,
+real Patch synthesis, Docker verification, Policy ranking and verified-only
+Memory curation. Neither command is invoked by the offline Phase Gates.
+
 ## Phase 4 verified memory and incremental index
 
 Phase 4 adds verified-only Semantic/Episodic/Procedural memory, commit-aware
@@ -138,6 +171,8 @@ contracts；迁移可以读取 persistence 元数据，核心包不得依赖 `ap
 - [Phase 4 verified Memory](docs/engineering/10-memory/verified-memory.md)
 - [Phase 4 incremental index](docs/engineering/11-code-index/incremental-index.md)
 - [Phase 4 validation record](docs/engineering/00-roadmap/phase4-validation-record.md)
+- [Phase 5 readiness report](docs/engineering/13-operations/phase5-readiness-report.md)
+- [Phase 5 validation record](docs/engineering/00-roadmap/phase5-validation-record.md)
 - [智能体协作约定](AGENTS.md)
 
 工程契约文档位于 `docs/engineering/`，架构决策位于 `docs/decisions/`，运行

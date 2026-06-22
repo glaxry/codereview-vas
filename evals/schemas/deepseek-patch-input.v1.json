@@ -1,0 +1,85 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "accepted_issue_claim": {
+      "minLength": 1,
+      "title": "Accepted Issue Claim",
+      "type": "string"
+    },
+    "accepted_issue_impact": {
+      "minLength": 1,
+      "title": "Accepted Issue Impact",
+      "type": "string"
+    },
+    "accepted_issue_title": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Accepted Issue Title",
+      "type": "string"
+    },
+    "allow_test_changes": {
+      "default": false,
+      "title": "Allow Test Changes",
+      "type": "boolean"
+    },
+    "base_sha": {
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "title": "Base Sha",
+      "type": "string"
+    },
+    "candidate_count": {
+      "maximum": 3,
+      "minimum": 2,
+      "title": "Candidate Count",
+      "type": "integer"
+    },
+    "line": {
+      "minimum": 1,
+      "title": "Line",
+      "type": "integer"
+    },
+    "max_changed_files": {
+      "maximum": 3,
+      "minimum": 1,
+      "title": "Max Changed Files",
+      "type": "integer"
+    },
+    "max_changed_lines": {
+      "maximum": 120,
+      "minimum": 1,
+      "title": "Max Changed Lines",
+      "type": "integer"
+    },
+    "path": {
+      "maxLength": 4096,
+      "minLength": 1,
+      "title": "Path",
+      "type": "string"
+    },
+    "source_code": {
+      "minLength": 1,
+      "title": "Source Code",
+      "type": "string"
+    },
+    "target_blob_hash": {
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "title": "Target Blob Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "accepted_issue_title",
+    "accepted_issue_claim",
+    "accepted_issue_impact",
+    "path",
+    "line",
+    "base_sha",
+    "target_blob_hash",
+    "source_code",
+    "candidate_count",
+    "max_changed_files",
+    "max_changed_lines"
+  ],
+  "title": "OnlinePatchInput",
+  "type": "object"
+}

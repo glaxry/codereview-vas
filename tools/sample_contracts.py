@@ -80,6 +80,8 @@ from codereview_mas_contracts.enums import (
     WorkerOutcome,
 )
 from codereview_mas_contracts.ids import (
+    AcpActionId,
+    AcpSessionId,
     ArtifactId,
     CandidateId,
     CommandId,
@@ -152,6 +154,18 @@ from codereview_mas_contracts.phase4 import (
     SemanticFact,
     SupersedesEdge,
     ValidityRange,
+)
+from codereview_mas_contracts.phase5 import (
+    AcpActionAudit,
+    AcpActionKind,
+    AcpActionRequest,
+    AcpCapability,
+    AcpNegotiationRequest,
+    AcpNegotiationResponse,
+    AcpUIEvent,
+    AcpUIEventKind,
+    AcpWorkspaceKind,
+    AcpWorkspaceRef,
 )
 from codereview_mas_contracts.projection import ReviewTaskProjection
 from codereview_mas_contracts.worker_messages import (
@@ -1114,6 +1128,52 @@ VERSION_RESPONSE = VersionResponse(
     contract_version="1.0.0",
     phase="phase1",
 )
+ACP_SESSION_ID = AcpSessionId(UUID("00000000-0000-4000-8000-000000000060"))
+ACP_NEGOTIATION_REQUEST = AcpNegotiationRequest(
+    supported_versions=("1.0.0",),
+    requested_capabilities=(AcpCapability.TASK_CREATE, AcpCapability.RECONNECT),
+    client_name="fixture-ide",
+)
+ACP_NEGOTIATION_RESPONSE = AcpNegotiationResponse(
+    selected_version="1.0.0",
+    capabilities=(AcpCapability.TASK_CREATE, AcpCapability.RECONNECT),
+    server_name="codereview-mas",
+)
+ACP_WORKSPACE = AcpWorkspaceRef(
+    kind=AcpWorkspaceKind.REMOTE_COMMIT,
+    repository_id=POLICY.repository_id,
+    base_sha=BASE_SHA,
+    head_sha=HEAD_SHA,
+    dirty=False,
+)
+ACP_UI_EVENT = AcpUIEvent(
+    protocol_version="1.0.0",
+    event_id=EventId(UUID("00000000-0000-4000-8000-000000000061")),
+    tenant_id=TENANT_ID,
+    session_id=ACP_SESSION_ID,
+    task_id=TASK_ID,
+    sequence=1,
+    kind=AcpUIEventKind.REVIEW_STARTED,
+    occurred_at=BASE_TIME,
+)
+ACP_ACTION_REQUEST = AcpActionRequest(
+    protocol_version="1.0.0",
+    action_id=AcpActionId(UUID("00000000-0000-4000-8000-000000000062")),
+    tenant_id=TENANT_ID,
+    session_id=ACP_SESSION_ID,
+    task_id=TASK_ID,
+    action=AcpActionKind.APPROVE,
+    target_artifact_hash=HASH_A,
+    actor="maintainer@example.test",
+    reason="Verification evidence was reviewed.",
+    idempotency_key="phase5:approve:fixture",
+)
+ACP_ACTION_AUDIT = AcpActionAudit(
+    request=ACP_ACTION_REQUEST,
+    occurred_at=BASE_TIME,
+    accepted=True,
+    outcome="recorded",
+)
 
 SAMPLES: tuple[BaseModel, ...] = (
     ARTIFACT,
@@ -1183,4 +1243,10 @@ SAMPLES: tuple[BaseModel, ...] = (
     REVIEW_ACTION,
     WEBHOOK_ACCEPTED,
     VERSION_RESPONSE,
+    ACP_NEGOTIATION_REQUEST,
+    ACP_NEGOTIATION_RESPONSE,
+    ACP_WORKSPACE,
+    ACP_UI_EVENT,
+    ACP_ACTION_REQUEST,
+    ACP_ACTION_AUDIT,
 )

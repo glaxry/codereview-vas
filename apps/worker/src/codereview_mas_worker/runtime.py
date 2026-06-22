@@ -27,6 +27,7 @@ from codereview_mas_contracts.worker_messages import (
     WorkerStartedData,
     WorkerStartedEvent,
 )
+from codereview_mas_observability import RetentionReason, SpanName, Telemetry
 
 
 class PolicyDeniedError(RuntimeError):
@@ -75,6 +76,7 @@ class Phase1WorkerRuntime:
         terminal_event_publisher: Callable[
             [WorkerCompletedEvent | WorkerFailedEvent | WorkerCancelledEvent], None
         ] = lambda _event: None,
+        telemetry: Telemetry | None = None,
     ) -> None:
         self._artifacts = artifact_store
         self._producer = producer
@@ -82,6 +84,7 @@ class Phase1WorkerRuntime:
         self._publish_terminal = terminal_event_publisher
         self._ledger = _Ledger()
         self._lock = RLock()
+        self._telemetry = telemetry
 
     def request_cancellation(self, idempotency_key: str) -> None:
         with self._lock:
@@ -98,6 +101,29 @@ class Phase1WorkerRuntime:
             self._ledger.heartbeats[idempotency_key] = self._now()
 
     def execute(
+        self,
+        *,
+        worker: WorkerKind,
+        command: Phase1WorkerCommand,
+        handler: Callable[[Phase1WorkerCommand], tuple[ArtifactRef, ...]],
+    ) -> WorkerExecutionResult:
+        if self._telemetry is None:
+            return self._execute(worker=worker, command=command, handler=handler)
+        retention = RetentionReason.FAILURE if command.attempt > 1 else RetentionReason.NORMAL
+        with self._telemetry.span(
+            SpanName.WORKER,
+            attributes={
+                "tenant.id": str(command.tenant_id),
+                "task.id": str(command.task_id),
+                "worker.name": worker.value,
+                "workflow.version": command.workflow_version,
+                "outcome": "execute",
+            },
+            retention=retention,
+        ):
+            return self._execute(worker=worker, command=command, handler=handler)
+
+    def _execute(
         self,
         *,
         worker: WorkerKind,

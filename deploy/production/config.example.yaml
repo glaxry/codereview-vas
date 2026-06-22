@@ -1,0 +1,12 @@
+version: 1.0.0
+template_only: true
+deployment_enabled: false
+environment: production
+control_plane: {replicas: 3, durable_workflow_ref: required://workflow-provider}
+messaging: {backend_ref: required://persistent-message-system, dlq_enabled: true}
+database: {engine: postgresql16-ha, secret_ref: kms://codereview/database-url}
+artifacts: {backend: s3-compatible, credential_ref: workload-identity://artifact-store}
+sandbox: {runtime: runsc, rootless_daemon_required: true, profile: deploy/sandbox/phase3-profile.json}
+telemetry: {protocol: otlp, endpoint_ref: service-discovery://otel-collector}
+signing: {identity_ref: workload-identity://managed-ci-signer}
+release: {strategy: canary, schema_strategy: expand-contract, automatic_production_deploy: false}

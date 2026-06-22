@@ -1,0 +1,17 @@
+{
+  "accepted": true,
+  "occurred_at": "2026-06-20T08:00:00Z",
+  "outcome": "recorded",
+  "request": {
+    "action": "approve",
+    "action_id": "00000000-0000-4000-8000-000000000062",
+    "actor": "maintainer@example.test",
+    "idempotency_key": "phase5:approve:fixture",
+    "protocol_version": "1.0.0",
+    "reason": "Verification evidence was reviewed.",
+    "session_id": "00000000-0000-4000-8000-000000000060",
+    "target_artifact_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "task_id": "00000000-0000-4000-8000-000000000002",
+    "tenant_id": "00000000-0000-4000-8000-000000000001"
+  }
+}

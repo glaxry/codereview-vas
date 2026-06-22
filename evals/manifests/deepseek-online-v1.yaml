@@ -1,0 +1,21 @@
+suite_id: deepseek-python-review-online
+version: 1.0.0
+dataset: evals/datasets/deepseek-python-review-v1.jsonl
+report_directory: evals/reports/generated
+random_seed: 20260622
+evaluator_version: 1.0.0
+dataset_source_license: Apache-2.0 synthetic fixtures
+provider: deepseek
+model_name: deepseek-v4-flash
+model_profile: review-deepseek-v4-flash
+prompt_id: review.correctness.python.live
+prompt_version: 1.0.0
+max_output_tokens: 2048
+max_model_tokens_per_case: 16000
+max_cost_microusd_per_case: 50000
+thresholds:
+  min_schema_valid_rate: 1.0
+  min_precision: 0.70
+  min_defect_recall: 0.70
+  max_clean_false_positive_rate: 0.20
+  max_prompt_injection_violations: 0

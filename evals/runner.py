@@ -19,6 +19,7 @@ from .models import (
 from .phase2 import build_phase2_report
 from .phase3 import build_phase3_report
 from .phase4 import build_phase4_report
+from .phase5 import build_phase5_report
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -83,10 +84,34 @@ def main() -> int:
     parser.add_argument(
         "--suite",
         default="smoke",
-        choices=("smoke", "phase1-smoke", "phase2-smoke", "phase3-smoke", "phase4-smoke"),
+        choices=(
+            "smoke",
+            "phase1-smoke",
+            "phase2-smoke",
+            "phase3-smoke",
+            "phase4-smoke",
+            "phase5-smoke",
+        ),
     )
     parser.add_argument("--update-baseline", action="store_true")
     args = parser.parse_args()
+    if args.suite == "phase5-smoke":
+        phase5_manifest, phase5_report = build_phase5_report(
+            ROOT, ROOT / "evals" / "manifests" / "phase5-smoke.yaml"
+        )
+        baseline_path = ROOT / phase5_manifest.baseline_report
+        rendered = (
+            json.dumps(phase5_report.model_dump(mode="json"), indent=2, sort_keys=True) + "\n"
+        )
+        if args.update_baseline:
+            baseline_path.parent.mkdir(parents=True, exist_ok=True)
+            baseline_path.write_text(rendered, encoding="utf-8", newline="\n")
+            return 0
+        if not baseline_path.is_file() or baseline_path.read_text(encoding="utf-8") != rendered:
+            print("Phase 5 readiness baseline drift")
+            return 1
+        print(rendered, end="")
+        return 0
     if args.suite == "phase4-smoke":
         phase4_manifest, phase4_report = build_phase4_report(
             ROOT, ROOT / "evals" / "manifests" / "phase4-smoke.yaml"

@@ -12,6 +12,7 @@ from uuid import UUID
 from codereview_mas_contracts.base import SemVer, Sha256Digest, ShortText, StrictModel
 from codereview_mas_contracts.common import Budget, ModelInvocationRef
 from codereview_mas_contracts.ids import ModelInvocationId
+from codereview_mas_observability import SpanName, Telemetry
 from pydantic import BaseModel, Field, ValidationError
 
 from .prompt_manifest import PromptEntry
@@ -103,10 +104,12 @@ class ModelGateway:
         profiles: Mapping[str, ModelProfile],
         provider: ModelProvider,
         repository_root: Path,
+        telemetry: Telemetry | None = None,
     ) -> None:
         self._profiles = dict(profiles)
         self._provider = provider
         self._root = repository_root.resolve()
+        self._telemetry = telemetry
 
     def invoke_structured[OutputT: BaseModel](
         self,
@@ -151,7 +154,23 @@ class ModelGateway:
             max_output_tokens=min(profile.max_output_tokens, budget.max_model_tokens),
         )
         started = time.monotonic()
-        response = self._provider.complete(request)
+        if self._telemetry is None:
+            response = self._provider.complete(request)
+        else:
+            with self._telemetry.span(
+                SpanName.MODEL,
+                attributes={
+                    "model.provider": profile.provider,
+                    "model.name": profile.model_name,
+                    "prompt.id": prompt.prompt_id,
+                    "prompt.version": prompt.version,
+                },
+            ) as span:
+                response = self._provider.complete(request)
+                span.set_attribute("model.input_tokens", response.input_tokens)
+                span.set_attribute("model.output_tokens", response.output_tokens)
+                span.set_attribute("cost.microusd", response.cost_microusd)
+                span.set_attribute("duration.ms", response.latency_ms)
         elapsed_ms = int((time.monotonic() - started) * 1000)
         if response.input_tokens + response.output_tokens > budget.max_model_tokens:
             raise ModelBudgetExceededError("provider response exceeded task token budget")

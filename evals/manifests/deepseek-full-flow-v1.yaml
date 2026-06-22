@@ -1,0 +1,18 @@
+suite_id: deepseek-python-full-flow-online
+version: 1.0.0
+evaluator_version: 1.0.0
+fixture_root: tests/fixtures/python_patch/repairable
+dataset_source_license: Apache-2.0 synthetic fixture
+report_directory: evals/reports/generated
+provider: deepseek
+model_name: deepseek-v4-flash
+model_profile: review-deepseek-v4-flash
+review_prompt_id: review.correctness.python.live
+review_prompt_version: 1.0.0
+patch_prompt_id: patch.synthesis.python.live
+patch_prompt_version: 1.0.0
+candidate_count: 2
+max_output_tokens: 4096
+max_model_tokens_per_call: 20000
+max_cost_microusd_per_call: 100000
+verifier_image: codereview-mas-verifier:phase2

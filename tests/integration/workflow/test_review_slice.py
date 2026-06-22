@@ -22,12 +22,14 @@ from codereview_mas_model_gateway import (
     StaticFakeProvider,
     load_prompt_manifest,
 )
+from codereview_mas_observability import SpanName, Telemetry
 from codereview_mas_workflow import (
     ExecutionControl,
     Phase1ReviewWorkflow,
     ReviewWorkflowResult,
     WorkflowLedger,
 )
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from tests.helpers.git_fixture import create_pr_repository
 
@@ -75,7 +77,7 @@ def _hypotheses(tenant_id: TenantId, task_id: TaskId) -> ReviewHypothesisBatch:
 
 
 def _workflow(
-    tmp_path: Path, output: ReviewHypothesisBatch
+    tmp_path: Path, output: ReviewHypothesisBatch, telemetry: Telemetry | None = None
 ) -> tuple[Phase1ReviewWorkflow, StaticFakeProvider]:
     provider = StaticFakeProvider(output)
     profile = ModelProfile(
@@ -95,15 +97,17 @@ def _workflow(
     )
     return (
         Phase1ReviewWorkflow(
-            artifact_store=LocalArtifactStore(tmp_path / "artifacts"),
+            artifact_store=LocalArtifactStore(tmp_path / "artifacts", telemetry=telemetry),
             model_gateway=ModelGateway(
                 profiles={profile.profile_id: profile},
                 provider=provider,
                 repository_root=ROOT,
+                telemetry=telemetry,
             ),
             prompt=prompt,
             ledger=WorkflowLedger(),
             now=lambda: NOW,
+            telemetry=telemetry,
         ),
         provider,
     )
@@ -183,3 +187,35 @@ def test_no_defect_refactor_produces_no_false_blocking_issue(tmp_path: Path) -> 
     )
 
     assert result.report.issues == ()
+
+
+def test_review_slice_emits_correlated_content_free_trace_chain(tmp_path: Path) -> None:
+    repository, base_sha, head_sha = create_pr_repository(tmp_path / "fixture", FIXTURES / "defect")
+    tenant_id = TenantId.new()
+    task_id = TaskId.new()
+    exporter = InMemorySpanExporter()
+    telemetry = Telemetry(service_name="review-integration", exporter=exporter)
+    workflow, _ = _workflow(tmp_path, _hypotheses(tenant_id, task_id), telemetry)
+    _run(
+        workflow,
+        repository,
+        base_sha,
+        head_sha,
+        tenant_id,
+        task_id,
+        RepositoryId.new(),
+    )
+    telemetry.shutdown()
+    spans = exporter.get_finished_spans()
+    names = {span.name for span in spans}
+    assert {
+        SpanName.REVIEW.value,
+        SpanName.WORKFLOW.value,
+        SpanName.TOOL.value,
+        SpanName.MODEL.value,
+        SpanName.ARTIFACT.value,
+    }.issubset(names)
+    assert len({span.context.trace_id for span in spans}) == 1
+    serialized = str(tuple(span.attributes for span in spans)).lower()
+    assert "empty token" not in serialized
+    assert "prompt.text" not in serialized

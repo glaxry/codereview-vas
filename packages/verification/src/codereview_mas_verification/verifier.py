@@ -34,6 +34,7 @@ from codereview_mas_contracts import (
     VerificationId,
     VerificationResult,
 )
+from codereview_mas_observability import RetentionReason, SpanName, Telemetry
 
 from .coverage import compute_diff_coverage, parse_changed_lines
 from .sandbox import CommandExecution, Sandbox
@@ -81,6 +82,7 @@ class Phase2Verifier:
         worktree_root: Path,
         artifact_store: LocalArtifactStore,
         sandbox: Sandbox,
+        telemetry: Telemetry | None = None,
     ) -> None:
         self._worktrees = WorktreeManager(repository, worktree_root)
         self._artifacts = artifact_store
@@ -88,6 +90,7 @@ class Phase2Verifier:
         self._results: dict[str, VerificationResult] = {}
         self._baselines: dict[str, BaselineResult] = {}
         self._lock = threading.RLock()
+        self._telemetry = telemetry
 
     def active_worktrees(self) -> tuple[Path, ...]:
         return self._worktrees.active_worktrees()
@@ -167,6 +170,44 @@ class Phase2Verifier:
             return self._baselines.setdefault(key, result)
 
     def verify(
+        self,
+        *,
+        candidate: PatchCandidate,
+        baseline: BaselineResult,
+        plan: TestPlan,
+        regression_tests: Sequence[RegressionTest],
+        sandbox_image_digest: str,
+        is_cancelled: Callable[[], bool] = lambda: False,
+    ) -> VerificationResult:
+        if self._telemetry is None:
+            return self._verify(
+                candidate=candidate,
+                baseline=baseline,
+                plan=plan,
+                regression_tests=regression_tests,
+                sandbox_image_digest=sandbox_image_digest,
+                is_cancelled=is_cancelled,
+            )
+        with self._telemetry.span(
+            SpanName.VERIFICATION,
+            attributes={
+                "tenant.id": str(candidate.tenant_id),
+                "task.id": str(candidate.task_id),
+                "sandbox.image_digest": sandbox_image_digest,
+                "artifact.hash": candidate.diff.content_hash,
+            },
+            retention=RetentionReason.FAILURE,
+        ):
+            return self._verify(
+                candidate=candidate,
+                baseline=baseline,
+                plan=plan,
+                regression_tests=regression_tests,
+                sandbox_image_digest=sandbox_image_digest,
+                is_cancelled=is_cancelled,
+            )
+
+    def _verify(
         self,
         *,
         candidate: PatchCandidate,

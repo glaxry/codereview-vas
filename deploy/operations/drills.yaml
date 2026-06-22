@@ -1,0 +1,10 @@
+version: 1.0.0
+environment: local-disposable-fixtures
+external_side_effects: false
+drills:
+  - {scenario: worker_crash, expected: lease expires and retry remains idempotent, owner: worker-oncall}
+  - {scenario: message_backlog, expected: backpressure activates before rejection, owner: messaging-oncall}
+  - {scenario: postgresql_outage, expected: writes stop and no tenant boundary is bypassed, owner: data-oncall}
+  - {scenario: artifact_outage, expected: event publication waits for immutable artifact, owner: storage-oncall}
+  - {scenario: bad_prompt_model, expected: structured output failure reaches DLQ without partial Issue, owner: model-oncall}
+  - {scenario: sandbox_image_vulnerability, expected: image is denied and replacement requires verified digest, owner: sandbox-oncall}

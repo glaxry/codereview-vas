@@ -9,6 +9,7 @@ from pathlib import Path
 from codereview_mas_contracts.common import ArtifactRef
 from codereview_mas_contracts.enums import ArtifactKind, Sensitivity
 from codereview_mas_contracts.ids import ArtifactId, TenantId
+from codereview_mas_observability import SpanName, Telemetry
 
 
 class ArtifactNotFoundError(LookupError):
@@ -22,11 +23,12 @@ class ArtifactIntegrityError(RuntimeError):
 class LocalArtifactStore:
     """Store immutable bytes once and keep tenant-scoped reference metadata."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, *, telemetry: Telemetry | None = None) -> None:
         self._root = root.resolve()
         self._objects = self._root / "objects" / "sha256"
         self._refs = self._root / "refs"
         self._lock = threading.RLock()
+        self._telemetry = telemetry
         self._objects.mkdir(parents=True, exist_ok=True)
         self._refs.mkdir(parents=True, exist_ok=True)
 
@@ -40,6 +42,42 @@ class LocalArtifactStore:
         content: bytes,
     ) -> ArtifactRef:
         digest_hex = hashlib.sha256(content).hexdigest()
+        if self._telemetry is not None:
+            with self._telemetry.span(
+                SpanName.ARTIFACT,
+                attributes={
+                    "tenant.id": str(tenant_id),
+                    "artifact.hash": f"sha256:{digest_hex}",
+                    "outcome": "persist",
+                },
+            ):
+                return self._put_bytes(
+                    tenant_id=tenant_id,
+                    kind=kind,
+                    media_type=media_type,
+                    sensitivity=sensitivity,
+                    content=content,
+                    digest_hex=digest_hex,
+                )
+        return self._put_bytes(
+            tenant_id=tenant_id,
+            kind=kind,
+            media_type=media_type,
+            sensitivity=sensitivity,
+            content=content,
+            digest_hex=digest_hex,
+        )
+
+    def _put_bytes(
+        self,
+        *,
+        tenant_id: TenantId,
+        kind: ArtifactKind,
+        media_type: str,
+        sensitivity: Sensitivity,
+        content: bytes,
+        digest_hex: str,
+    ) -> ArtifactRef:
         digest = f"sha256:{digest_hex}"
         object_path = self._object_path(digest_hex)
         ref_path = self._ref_path(tenant_id, kind, media_type, digest_hex)

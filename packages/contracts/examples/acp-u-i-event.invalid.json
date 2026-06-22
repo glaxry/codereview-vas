@@ -1,0 +1,18 @@
+{
+  "artifact": null,
+  "candidate_id": null,
+  "decision": null,
+  "event_id": "00000000-0000-4000-8000-000000000061",
+  "issue_id": null,
+  "kind": "review_started",
+  "location": null,
+  "occurred_at": "2026-06-20T08:00:00Z",
+  "progress_percent": null,
+  "protocol_version": "1.0.0",
+  "sequence": 1,
+  "session_id": "00000000-0000-4000-8000-000000000060",
+  "task_id": "00000000-0000-4000-8000-000000000002",
+  "tenant_id": "00000000-0000-4000-8000-000000000001",
+  "unexpected_phase0_field": true,
+  "verification_id": null
+}

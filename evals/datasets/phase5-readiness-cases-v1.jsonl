@@ -1,0 +1,6 @@
+{"case_id":"phase5-case-001","category":"trace_redaction","evidence_path":"docs/engineering/12-observability/otel-slo-alerting.md","passed":true,"external_side_effects":false,"measured_locally":true}
+{"case_id":"phase5-case-002","category":"alert_drill","evidence_path":"deploy/observability/alerts.yaml","passed":true,"external_side_effects":false,"measured_locally":true}
+{"case_id":"phase5-case-003","category":"backup_recovery","evidence_path":"docs/runbooks/operations/backup-restore.md","passed":true,"external_side_effects":false,"measured_locally":true}
+{"case_id":"phase5-case-004","category":"cost_capacity","evidence_path":"docs/engineering/14-capacity/phase5-capacity-report.json","passed":true,"external_side_effects":false,"measured_locally":true}
+{"case_id":"phase5-case-005","category":"dlq_audit","evidence_path":"docs/runbooks/operations/dlq.md","passed":true,"external_side_effects":false,"measured_locally":true}
+{"case_id":"phase5-case-006","category":"acp_reconnect","evidence_path":"docs/engineering/15-acp/protocol-v1.md","passed":true,"external_side_effects":false,"measured_locally":true}

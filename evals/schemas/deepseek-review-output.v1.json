@@ -1,0 +1,97 @@
+{
+  "$defs": {
+    "IssueCategory": {
+      "enum": [
+        "correctness",
+        "security",
+        "performance",
+        "concurrency",
+        "reliability",
+        "maintainability"
+      ],
+      "title": "IssueCategory",
+      "type": "string"
+    },
+    "OnlineReviewFinding": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/IssueCategory"
+        },
+        "claim": {
+          "minLength": 1,
+          "title": "Claim",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "impact": {
+          "minLength": 1,
+          "title": "Impact",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "path": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "title": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "line",
+        "category",
+        "severity",
+        "confidence",
+        "title",
+        "claim",
+        "impact"
+      ],
+      "title": "OnlineReviewFinding",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "findings": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/OnlineReviewFinding"
+      },
+      "maxItems": 8,
+      "title": "Findings",
+      "type": "array"
+    }
+  },
+  "title": "OnlineReviewOutput",
+  "type": "object"
+}

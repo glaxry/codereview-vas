@@ -1,0 +1,40 @@
+receivers:
+  otlp:
+    protocols:
+      grpc: {}
+      http: {}
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+  attributes/redact:
+    actions:
+      - {key: source.code, action: delete}
+      - {key: prompt.text, action: delete}
+      - {key: authorization, action: delete}
+      - {key: enduser.email, action: delete}
+  tail_sampling:
+    decision_wait: 10s
+    policies:
+      - name: retain-errors
+        type: status_code
+        status_code: {status_codes: [ERROR]}
+      - name: retain-security
+        type: string_attribute
+        string_attribute: {key: codereview.retention, values: [security]}
+      - name: retain-high-cost
+        type: string_attribute
+        string_attribute: {key: codereview.retention, values: [high_cost]}
+      - name: retain-normal-sample
+        type: probabilistic
+        probabilistic: {sampling_percentage: 10}
+  batch: {}
+exporters:
+  debug:
+    verbosity: basic
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/redact, tail_sampling, batch]
+      exporters: [debug]

@@ -33,3 +33,25 @@ prompts:
       - fixture-no-model
     eval_suite: evals/manifests/phase2-smoke.yaml
     status: active
+  - prompt_id: review.correctness.python.live
+    version: 1.0.0
+    owner: review-worker
+    input_schema: evals/schemas/deepseek-review-input.v1.json
+    output_schema: evals/schemas/deepseek-review-output.v1.json
+    template: prompts/templates/review-correctness-python-live-v1.txt
+    template_hash: sha256:7496f08864d2356faa8dea36670f486fe2f253070b653d1b7204a2fcf83020bb
+    compatible_model_profiles:
+      - review-deepseek-v4-flash
+    eval_suite: evals/manifests/deepseek-online-v1.yaml
+    status: active
+  - prompt_id: patch.synthesis.python.live
+    version: 1.0.0
+    owner: patch-synthesis-worker
+    input_schema: evals/schemas/deepseek-patch-input.v1.json
+    output_schema: evals/schemas/deepseek-patch-output.v1.json
+    template: prompts/templates/patch-synthesis-python-live-v1.txt
+    template_hash: sha256:d848a5ce967440119cce9350267b520c2e8080c43607cfa4f567998911dbbf6a
+    compatible_model_profiles:
+      - review-deepseek-v4-flash
+    eval_suite: evals/manifests/deepseek-full-flow-v1.yaml
+    status: active

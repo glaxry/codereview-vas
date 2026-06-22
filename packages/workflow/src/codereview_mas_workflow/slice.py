@@ -47,6 +47,7 @@ from codereview_mas_contracts.phase1 import (
     ReviewReport,
 )
 from codereview_mas_model_gateway import ModelGateway, PromptEntry
+from codereview_mas_observability import SpanName, Telemetry
 
 from .control import ExecutionControl
 
@@ -93,14 +94,87 @@ class Phase1ReviewWorkflow:
         prompt: PromptEntry,
         ledger: WorkflowLedger,
         now: Callable[[], datetime],
+        telemetry: Telemetry | None = None,
     ) -> None:
         self._artifacts = artifact_store
         self._gateway = model_gateway
         self._prompt = prompt
         self._ledger = ledger
         self._now = now
+        self._telemetry = telemetry
 
     def run(
+        self,
+        *,
+        repository_path: Path,
+        allowed_repository_roots: tuple[Path, ...],
+        tenant_id: TenantId,
+        task_id: TaskId,
+        repository_id: RepositoryId,
+        base_ref: str,
+        head_ref: str,
+        idempotency_key: str,
+        model_profile: str,
+        workflow_version: str,
+        policy_version: str,
+        budget: Budget,
+        control: ExecutionControl,
+        limits: AnalysisLimits | None = None,
+    ) -> ReviewWorkflowResult:
+        if self._telemetry is None:
+            return self._run(
+                repository_path=repository_path,
+                allowed_repository_roots=allowed_repository_roots,
+                tenant_id=tenant_id,
+                task_id=task_id,
+                repository_id=repository_id,
+                base_ref=base_ref,
+                head_ref=head_ref,
+                idempotency_key=idempotency_key,
+                model_profile=model_profile,
+                workflow_version=workflow_version,
+                policy_version=policy_version,
+                budget=budget,
+                control=control,
+                limits=limits,
+            )
+        with self._telemetry.span(
+            SpanName.REVIEW,
+            attributes={
+                "tenant.id": str(tenant_id),
+                "repo.id": str(repository_id),
+                "task.id": str(task_id),
+                "workflow.version": workflow_version,
+                "policy.version": policy_version,
+            },
+        ):
+            with self._telemetry.span(
+                SpanName.WORKFLOW,
+                attributes={
+                    "tenant.id": str(tenant_id),
+                    "repo.id": str(repository_id),
+                    "task.id": str(task_id),
+                    "workflow.version": workflow_version,
+                },
+            ):
+                return self._run(
+                    repository_path=repository_path,
+                    allowed_repository_roots=allowed_repository_roots,
+                    tenant_id=tenant_id,
+                    task_id=task_id,
+                    repository_id=repository_id,
+                    base_ref=base_ref,
+                    head_ref=head_ref,
+                    idempotency_key=idempotency_key,
+                    model_profile=model_profile,
+                    workflow_version=workflow_version,
+                    policy_version=policy_version,
+                    budget=budget,
+                    control=control,
+                    limits=limits,
+                )
+
+    def _run(
         self,
         *,
         repository_path: Path,
@@ -128,15 +202,36 @@ class Phase1ReviewWorkflow:
             allowed_roots=allowed_repository_roots,
             timeout_seconds=min(30, budget.timeout_seconds),
         )
-        analysis = analyze_python_changes(
-            repository,
-            tenant_id=tenant_id,
-            task_id=task_id,
-            repository_id=repository_id,
-            base_ref=base_ref,
-            head_ref=head_ref,
-            limits=limits,
-        )
+        if self._telemetry is None:
+            analysis = analyze_python_changes(
+                repository,
+                tenant_id=tenant_id,
+                task_id=task_id,
+                repository_id=repository_id,
+                base_ref=base_ref,
+                head_ref=head_ref,
+                limits=limits,
+            )
+        else:
+            with self._telemetry.span(
+                SpanName.TOOL,
+                attributes={
+                    "tenant.id": str(tenant_id),
+                    "repo.id": str(repository_id),
+                    "task.id": str(task_id),
+                    "tool.name": "python-change-intelligence",
+                    "tool.version": "1.0.0",
+                },
+            ):
+                analysis = analyze_python_changes(
+                    repository,
+                    tenant_id=tenant_id,
+                    task_id=task_id,
+                    repository_id=repository_id,
+                    base_ref=base_ref,
+                    head_ref=head_ref,
+                    limits=limits,
+                )
         control.checkpoint()
         change_set_ref = self._artifacts.put_json(
             tenant_id=tenant_id,
@@ -244,7 +339,7 @@ class Phase1ReviewWorkflow:
             value=invocation.metadata.model_dump(mode="json"),
         )
         control.checkpoint()
-        judgements = _judge_hypotheses(
+        judgements = judge_hypotheses(
             hypotheses=hypotheses,
             context_pack=context_pack,
             change_set=analysis.change_set,
@@ -314,7 +409,7 @@ class Phase1ReviewWorkflow:
         return result
 
 
-def _judge_hypotheses(
+def judge_hypotheses(
     *,
     hypotheses: ReviewHypothesisBatch,
     context_pack: ContextPack,

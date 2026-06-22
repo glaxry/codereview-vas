@@ -1,0 +1,16 @@
+{
+  "title": "CodeReview-MAS Phase 5 Readiness",
+  "version": "1.0.0",
+  "panels": [
+    {"title":"Task success","metric":"review_success_rate","aggregation":"rate"},
+    {"title":"Task P50/P95","metric":"review_duration_ms","aggregation":"p50_p95"},
+    {"title":"Queue lag","metric":"queue_lag_ms","aggregation":"p95"},
+    {"title":"Projection lag","metric":"projection_lag_ms","aggregation":"p95"},
+    {"title":"Worker heartbeat","metric":"worker_heartbeat_age_ms","aggregation":"max"},
+    {"title":"DLQ","metric":"dlq_depth","aggregation":"max"},
+    {"title":"Sandbox cold start","metric":"sandbox_cold_start_ms","aggregation":"p50_p95"},
+    {"title":"Actionable precision","metric":"actionable_issue_precision","aggregation":"rate"},
+    {"title":"Human override","metric":"human_override_rate","aggregation":"rate"},
+    {"title":"Task cost","metric":"task_cost_microusd","aggregation":"p50_p95"}
+  ]
+}

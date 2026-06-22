@@ -1,0 +1,71 @@
+{
+  "$defs": {
+    "AcpWorkspaceKind": {
+      "enum": [
+        "remote_commit",
+        "local_snapshot"
+      ],
+      "title": "AcpWorkspaceKind",
+      "type": "string"
+    },
+    "RepositoryId": {
+      "format": "uuid",
+      "title": "RepositoryId",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/acp-workspace-ref/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "base_sha": {
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "title": "Base Sha",
+      "type": "string"
+    },
+    "dirty": {
+      "title": "Dirty",
+      "type": "boolean"
+    },
+    "head_sha": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Head Sha"
+    },
+    "kind": {
+      "$ref": "#/$defs/AcpWorkspaceKind"
+    },
+    "repository_id": {
+      "$ref": "#/$defs/RepositoryId"
+    },
+    "snapshot_hash": {
+      "anyOf": [
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Snapshot Hash"
+    }
+  },
+  "required": [
+    "kind",
+    "repository_id",
+    "base_sha",
+    "dirty"
+  ],
+  "title": "AcpWorkspaceRef",
+  "type": "object"
+}

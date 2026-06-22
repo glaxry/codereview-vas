@@ -1,0 +1,49 @@
+{
+  "$defs": {
+    "AcpCapability": {
+      "enum": [
+        "task_create",
+        "issue_location",
+        "candidate_diff",
+        "verification_progress",
+        "approval",
+        "reconnect",
+        "local_snapshot"
+      ],
+      "title": "AcpCapability",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/acp-negotiation-response/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "capabilities": {
+      "items": {
+        "$ref": "#/$defs/AcpCapability"
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "title": "Capabilities",
+      "type": "array"
+    },
+    "selected_version": {
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+      "title": "Selected Version",
+      "type": "string"
+    },
+    "server_name": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Server Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "selected_version",
+    "capabilities",
+    "server_name"
+  ],
+  "title": "AcpNegotiationResponse",
+  "type": "object"
+}

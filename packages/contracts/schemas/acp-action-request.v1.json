@@ -1,0 +1,91 @@
+{
+  "$defs": {
+    "AcpActionId": {
+      "format": "uuid",
+      "title": "AcpActionId",
+      "type": "string"
+    },
+    "AcpActionKind": {
+      "enum": [
+        "approve",
+        "reject"
+      ],
+      "title": "AcpActionKind",
+      "type": "string"
+    },
+    "AcpSessionId": {
+      "format": "uuid",
+      "title": "AcpSessionId",
+      "type": "string"
+    },
+    "TaskId": {
+      "format": "uuid",
+      "title": "TaskId",
+      "type": "string"
+    },
+    "TenantId": {
+      "format": "uuid",
+      "title": "TenantId",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.codereview-mas.dev/contracts/acp-action-request/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "$ref": "#/$defs/AcpActionKind"
+    },
+    "action_id": {
+      "$ref": "#/$defs/AcpActionId"
+    },
+    "actor": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{2,127}$",
+      "title": "Actor",
+      "type": "string"
+    },
+    "idempotency_key": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$",
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "protocol_version": {
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$",
+      "title": "Protocol Version",
+      "type": "string"
+    },
+    "reason": {
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    },
+    "session_id": {
+      "$ref": "#/$defs/AcpSessionId"
+    },
+    "target_artifact_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Target Artifact Hash",
+      "type": "string"
+    },
+    "task_id": {
+      "$ref": "#/$defs/TaskId"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId"
+    }
+  },
+  "required": [
+    "protocol_version",
+    "action_id",
+    "tenant_id",
+    "session_id",
+    "task_id",
+    "action",
+    "target_artifact_hash",
+    "actor",
+    "reason",
+    "idempotency_key"
+  ],
+  "title": "AcpActionRequest",
+  "type": "object"
+}

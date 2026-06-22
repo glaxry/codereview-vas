@@ -1,0 +1,9 @@
+version: 1.0.0
+deployment_enabled: false
+environment: local-test
+api: {replicas: 1, listen: 127.0.0.1}
+database: {engine: postgresql16, secret_ref: env://CODEREVIEW_DATABASE_URL}
+artifacts: {backend: local, root: .artifacts/local}
+sandbox: {runtime: docker-desktop, profile: deploy/sandbox/phase3-profile.json}
+telemetry: {protocol: otlp, endpoint_ref: env://OTEL_EXPORTER_OTLP_ENDPOINT}
+signing: {identity_ref: local-ephemeral-only}

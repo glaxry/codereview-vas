@@ -1,0 +1,12 @@
+version: 1.0.0
+alerts:
+  - {id: review-create-failures, metric: review_success_rate, severity: critical, owner: platform-oncall, comparator: lt, threshold: 0.95, window: 10m, suppression: 15m, runbook: docs/runbooks/alerts/phase5-alert-response.md, drill_case: worker_crash}
+  - {id: review-p95-latency, metric: review_duration_ms, severity: warning, owner: workflow-oncall, comparator: gt, threshold: 1800000, window: 15m, suppression: 30m, runbook: docs/runbooks/alerts/phase5-alert-response.md, drill_case: message_backlog}
+  - {id: queue-backlog, metric: queue_lag_ms, severity: warning, owner: messaging-oncall, comparator: gt, threshold: 120000, window: 10m, suppression: 15m, runbook: docs/runbooks/alerts/phase5-alert-response.md, drill_case: message_backlog}
+  - {id: projection-lag, metric: projection_lag_ms, severity: critical, owner: data-oncall, comparator: gt, threshold: 30000, window: 5m, suppression: 10m, runbook: docs/runbooks/alerts/phase5-alert-response.md, drill_case: postgresql_outage}
+  - {id: worker-heartbeat-lost, metric: worker_heartbeat_age_ms, severity: critical, owner: worker-oncall, comparator: gt, threshold: 60000, window: 5m, suppression: 10m, runbook: docs/runbooks/alerts/phase5-alert-response.md, drill_case: worker_crash}
+  - {id: dlq-growth, metric: dlq_depth, severity: critical, owner: messaging-oncall, comparator: gt, threshold: 10, window: 10m, suppression: 15m, runbook: docs/runbooks/alerts/phase5-alert-response.md, drill_case: bad_prompt_model}
+  - {id: sandbox-cold-start, metric: sandbox_cold_start_ms, severity: warning, owner: sandbox-oncall, comparator: gt, threshold: 30000, window: 15m, suppression: 30m, runbook: docs/runbooks/alerts/phase5-alert-response.md, drill_case: sandbox_image_vulnerability}
+  - {id: quality-regression, metric: actionable_issue_precision, severity: warning, owner: evaluation-owner, comparator: lt, threshold: 0.8, window: 24h, suppression: 24h, runbook: docs/runbooks/alerts/phase5-alert-response.md, drill_case: bad_prompt_model}
+  - {id: human-override-spike, metric: human_override_rate, severity: warning, owner: evaluation-owner, comparator: gt, threshold: 0.25, window: 24h, suppression: 24h, runbook: docs/runbooks/alerts/phase5-alert-response.md, drill_case: bad_prompt_model}
+  - {id: task-cost-p95, metric: task_cost_microusd, severity: warning, owner: finops-owner, comparator: gt, threshold: 2500000, window: 1h, suppression: 1h, runbook: docs/runbooks/alerts/phase5-alert-response.md, drill_case: artifact_outage}
